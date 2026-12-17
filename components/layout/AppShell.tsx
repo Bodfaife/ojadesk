@@ -3,11 +3,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, CreditCard, Globe, Home, LogOut, Megaphone, Menu, Moon, Package, Palette, PanelLeft, Settings, Sun, Users, X, type LucideIcon } from "lucide-react";
+import { Bell, ChevronDown, CreditCard, Globe, Home, LogOut, Megaphone, Menu, Moon, Package, Palette, PanelLeft, Settings, ShieldCheck, Sun, Users, X, type LucideIcon } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cx, naira, PLANS } from "@/lib/utils";
 import { Avatar, Dropdown } from "@/components/ui";
 import { Logo } from "./Logo";
+import { adminRequest } from "@/lib/admin";
 
 export type NavGroup = { label: string; items: [string, string, LucideIcon][] };
 const groups: NavGroup[] = [
@@ -51,8 +52,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [read, setRead] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
   useEffect(() => { setDrawer(false); window.scrollTo(0, 0); }, [path]);
   useEffect(() => { setCollapsed(window.innerWidth < 1200); }, []);
+  useEffect(() => { let active = true; adminRequest("authorize").then(() => { if (active) setIsOwner(true); }).catch(() => { if (active) setIsOwner(false); }); return () => { active = false; }; }, []);
   const badges = {};
   const plan = PLANS.find((p) => p.id === account.plan)!;
   const current = groups.flatMap((g) => g.items).filter(([h]) => (h === "/dashboard" ? path === h : path.startsWith(h)))[0] ?? groups[0].items[0];
@@ -103,6 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {(close) => (<>
                 <div className="border-b border-line px-3 py-2"><p className="text-sm font-semibold">{account.business}</p><p className="truncate text-xs text-muted">{account.email}</p></div>
                 {([["/dashboard/settings", "Business profile", Settings], ["/dashboard/billing", "Billing & Plan", CreditCard]] as const).map(([h, l, I]) => <Link key={l} href={h} onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><I size={16} />{l}</Link>)}
+                {isOwner && <Link href="/admin" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"><ShieldCheck size={16} />CEO Dashboard</Link>}
                 <button type="button" onClick={async () => { close(); await signOut(); window.location.assign("/login"); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><LogOut size={16} />Log out</button>
               </>)}
             </Dropdown>
