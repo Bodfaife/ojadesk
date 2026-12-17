@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 const ACCESS = "ojadesk-at";
 const REFRESH = "ojadesk-rt";
@@ -20,7 +20,7 @@ async function setSession(store: Awaited<ReturnType<typeof cookies>>, session: a
   store.set(REFRESH, session.refresh_token, { ...cookieOptions, maxAge: 60 * 60 * 24 * 30 });
 }
 async function auth(path: string, body?: unknown, token?: string) {
-  const r = await fetch(`${URL}/auth/v1/${path}`, {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
     method: "POST",
     headers: { apikey: KEY, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body ?? {}),
@@ -34,13 +34,14 @@ async function currentUser(store: Awaited<ReturnType<typeof cookies>>) {
   let access = store.get(ACCESS)?.value;
   const refresh = store.get(REFRESH)?.value;
   if (!access || !refresh) return null;
-  const readUser = async (token: string) => fetch(`${URL}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${token}` }, cache: "no-store" });
+  const readUser = async (token: string) => fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${token}` }, cache: "no-store" });
   let result = await readUser(access);
   if (result.status === 401) {
     try {
       const next = await auth("token?grant_type=refresh_token", { refresh_token: refresh });
+      if (!next?.access_token || !next?.refresh_token) throw new Error("Session refresh failed.");
       await setSession(store, next);
-      access = next.access_token;
+      access = String(next.access_token);
       result = await readUser(access);
     } catch {
       clearSession(store);
@@ -60,7 +61,7 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
   if (!origin || origin !== new URL(req.url).origin) return response({ error: "Invalid request origin." }, 403);
-  if (!URL || !KEY) return response({ error: "OjaDesk authentication is not configured." }, 503);
+  if (!SUPABASE_URL || !KEY) return response({ error: "OjaDesk authentication is not configured." }, 503);
   const store = await cookies();
   try {
     const body = await req.json();
@@ -93,7 +94,7 @@ export async function POST(req: NextRequest) {
         const user = await currentUser(store);
         const access = store.get(ACCESS)?.value;
         if (!user || !access) return response({ error: "Your reset session has expired. Request another link." }, 401);
-        const r = await fetch(`${URL}/auth/v1/user`, {
+        const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
           method: "PUT", headers: { apikey: KEY, Authorization: `Bearer ${access}`, "Content-Type": "application/json" },
           body: JSON.stringify({ password: body.password }), cache: "no-store",
         });
@@ -103,7 +104,7 @@ export async function POST(req: NextRequest) {
       }
       case "set-session": {
         if (typeof body.access_token !== "string" || typeof body.refresh_token !== "string") return response({ error: "Invalid session response." }, 400);
-        const r = await fetch(`${URL}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${body.access_token}` }, cache: "no-store" });
+        const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${body.access_token}` }, cache: "no-store" });
         if (!r.ok) return response({ error: "The sign-in link is invalid or expired." }, 401);
         const user = await r.json();
         await setSession(store, { access_token: body.access_token, refresh_token: body.refresh_token, expires_in: Number(body.expires_in ?? 3600) });
