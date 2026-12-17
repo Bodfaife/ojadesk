@@ -74,7 +74,7 @@ export function PlanPanel() {
     <Card title="Your subscription" action={<Badge tone="info">Launch plan</Badge>}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="font-display text-3xl font-extrabold">{plan.name}</p><p className="mt-1 text-muted">{naira(plan.price)} per month</p></div>
-        {subscription?.status === "active" ? <Badge tone="success">Active</Badge> : <Badge tone="warning">Payment required</Badge>}
+        {subscription?.status === "active" ? <Badge tone="ok">Active</Badge> : <Badge tone="warn">Payment required</Badge>}
       </div>
       <p className="mt-4 text-sm text-muted">Your subscription includes your business website, product catalogue, customer records, Graphics Studio and basic business overview. Social inbox and connected social messaging will be introduced in a future version.</p>
       {subscription?.current_period_end && <p className="mt-3 text-sm">Paid through <strong>{new Date(subscription.current_period_end).toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" })}</strong>.</p>}
