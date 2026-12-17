@@ -36,12 +36,18 @@ export function PlanPanel() {
     setLoading(true);
     setBillingError("");
     try {
+      let idempotencyKey = sessionStorage.getItem("oja-checkout-idempotency");
+      if (!idempotencyKey) {
+        idempotencyKey = crypto.randomUUID();
+        sessionStorage.setItem("oja-checkout-idempotency", idempotencyKey);
+      }
       const response = await fetch("/api/billing", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "initialize", renewalMode, idempotencyKey: crypto.randomUUID() }),
+        body: JSON.stringify({ action: "initialize", renewalMode, idempotencyKey }),
       });
       const result = await response.json();
       if (!response.ok || !result.authorization_url) throw new Error(result.error || "Could not start checkout.");
+      sessionStorage.removeItem("oja-checkout-idempotency");
       window.location.assign(result.authorization_url);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not start checkout.";
