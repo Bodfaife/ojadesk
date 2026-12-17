@@ -9,7 +9,7 @@ import { SitePreview } from "@/components/website-builder/SitePreview";
 import { templates } from "@/components/website-builder/templates";
 
 export default function Website() {
-  const { site, products, set, toast } = useStore();
+  const { site, products, publishSite, toast } = useStore();
   const [view, setView] = useState(false);
   const url = `${BRAND.domain}/${slug(site.name)}`;
   const live = site.status === "published";
@@ -18,7 +18,7 @@ export default function Website() {
       <PageHeader title="My Website" text="Manage what customers see when they visit you online.">
         <Button variant="secondary" onClick={() => setView(true)}><Eye size={16} />Preview</Button>
         <Button href="/dashboard/website/editor" variant="secondary"><Pencil size={16} />Edit website</Button>
-        <Button onClick={() => { set("site", { ...site, status: "published", updated: "13 Dec 2026" }); toast("Website marked as published. Hosting activation is not enabled yet."); }} disabled={live}><Rocket size={16} />{live ? "Published" : "Publish"}</Button>
+        <Button onClick={async () => { try { await publishSite(site, true); toast("Your website is now published."); } catch (e) { toast(e instanceof Error ? e.message : "Could not publish website."); } }} disabled={live}><Rocket size={16} />{live ? "Published" : "Publish"}</Button>
       </PageHeader>
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Card><div className="max-h-[560px] overflow-y-auto rounded-lg border border-line"><SitePreview site={site} products={products} /></div></Card>
@@ -31,7 +31,7 @@ export default function Website() {
             </dl>
           </Card>
           <Card title="Try another look" action={<More href="/dashboard/website/templates">All templates</More>}><p className="text-sm text-muted">Your text and products stay when you change template.</p></Card>
-          {live && <Button variant="ghost" onClick={() => { set("site", { ...site, status: "draft" }); toast("Website moved to draft"); }}>Unpublish website</Button>}
+          {live && <Button variant="ghost" onClick={async () => { try { await publishSite(site, false); toast("Website unpublished."); } catch (e) { toast(e instanceof Error ? e.message : "Could not unpublish website."); } }}>Unpublish website</Button>}
         </div>
       </div>
       <Modal open={view} onClose={() => setView(false)} title="Website preview"><div className="max-h-[70dvh] overflow-y-auto rounded-lg border border-line"><SitePreview site={site} products={products} /></div></Modal>
