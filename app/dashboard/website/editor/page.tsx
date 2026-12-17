@@ -12,7 +12,7 @@ import { SitePreview, type SectionId } from "@/components/website-builder/SitePr
 const sections: [SectionId, string][] = [["header", "Header and logo"], ["hero", "Top banner"], ["products", "Products"], ["services", "Services"], ["about", "About"], ["contact", "Contact and location"], ["footer", "Footer"]];
 
 export default function Editor() {
-  const { site, products, set, toast, saveProduct } = useStore();
+  const { site, products, set, toast, saveProduct, publishSite } = useStore();
   const [selected, setSelected] = useState<SectionId>("hero");
   const [left, setLeft] = useState<"sections" | "design" | "pages">("sections");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
@@ -45,7 +45,7 @@ export default function Editor() {
           {([["desktop", Monitor], ["mobile", Smartphone]] as const).map(([d, I]) => <button type="button" key={d} aria-label={`${d} preview`} aria-pressed={device === d} onClick={() => setDevice(d)} className={cx("grid h-8 w-10 place-items-center rounded-md", device === d ? "bg-surface shadow-sm" : "text-muted")}><I size={16} /></button>)}
         </div>
         <Button variant="secondary" size="sm" className="ml-auto md:ml-2" onClick={() => { setClean(!clean); setMobile("preview"); }}><Eye size={15} />{clean ? "Edit" : "Preview"}</Button>
-        <Button size="sm" disabled={site.status === "published"} onClick={() => { set("site", (s) => ({ ...s, status: "published" })); toast("Website marked as published. Hosting activation is not enabled yet."); }}><Rocket size={15} />Publish</Button>
+        <Button size="sm" disabled={site.status === "published"} onClick={async () => { try { await publishSite(site, true); toast("Your website is now published."); } catch (e) { toast(e instanceof Error ? e.message : "Could not publish website."); } }}><Rocket size={15} />Publish</Button>
       </header>
       <div className="flex min-h-0 flex-1">
         <aside className={cx("min-h-0 w-full shrink-0 overflow-y-auto border-r border-line bg-surface p-3 md:block md:w-60", mobile !== "add" && "hidden", clean && "md:!hidden")}>
