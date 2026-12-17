@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { cx, naira, PLANS } from "@/lib/utils";
 import { Avatar, Dropdown } from "@/components/ui";
 import { Logo } from "./Logo";
+import { DownloadAppAction } from "@/components/pwa/DownloadAppAction";
 import { adminRequest } from "@/lib/admin";
 
 export type NavGroup = { label: string; items: [string, string, LucideIcon][] };
@@ -105,7 +106,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Dropdown label="Account menu" trigger={<><Avatar name={account.business} size={30} /><ChevronDown size={14} className="hidden sm:block" /></>}>
               {(close) => (<>
                 <div className="border-b border-line px-3 py-2"><p className="text-sm font-semibold">{account.business}</p><p className="truncate text-xs text-muted">{account.email}</p></div>
-                {([["/dashboard/settings", "Business profile", Settings], ["/dashboard/billing", "Billing & Plan", CreditCard]] as const).map(([h, l, I]) => <Link key={l} href={h} onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><I size={16} />{l}</Link>)}
+                <Link href="/dashboard/settings" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><Settings size={16} />Business profile</Link>
+                <DownloadAppAction onDone={close} />
+                <Link href="/dashboard/billing" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><CreditCard size={16} />Billing &amp; Plan</Link>
                 {isOwner && <Link href="/admin" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"><ShieldCheck size={16} />CEO Dashboard</Link>}
                 <button type="button" onClick={async () => { close(); await signOut(); window.location.assign("/login"); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><LogOut size={16} />Log out</button>
               </>)}
