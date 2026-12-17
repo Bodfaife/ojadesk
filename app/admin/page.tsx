@@ -56,15 +56,15 @@ export default function Admin() {
         <PageHeader title="Platform overview" text="Live figures from OjaDesk's production database and verified billing records." />
         <Button variant="secondary" size="sm" onClick={() => void load()} disabled={busy}><RefreshCw size={15} className={busy ? "animate-spin" : ""} /> Refresh</Button>
       </div>
-      {error && <div className="card mb-4 border border-danger/30 p-4 text-sm" role="alert">{error}</div>}
+      <div className="mb-4 rounded-xl border border-warn/30 bg-warn-soft p-3 text-sm text-warn">Paystack is currently in Test Mode. Payment totals shown here are test transactions, not live customer revenue.</div>\n      {error && <div className="card mb-4 border border-bad/30 p-4 text-sm" role="alert">{error}</div>}
       {busy && !stats ? <div className="card p-8 text-sm text-muted">Loading live platform data…</div> : stats && <>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Metric label="Registered users" value={stats.users.toLocaleString()} detail="All Supabase Auth accounts" icon={Users} />
           <Metric label="Businesses" value={stats.businesses.toLocaleString()} detail={`${stats.onboarded_businesses} completed onboarding`} icon={Building2} />
           <Metric label="Active subscriptions" value={stats.active_subscriptions.toLocaleString()} detail={`${stats.past_due_subscriptions} past due · ${stats.cancelled_subscriptions} cancelled`} icon={CreditCard} />
           <Metric label="Monthly recurring revenue" value={money(Number(stats.mrr_ngn || 0))} detail="Based on active ₦3,000 subscriptions" icon={Wallet} />
-          <Metric label="Revenue this month" value={money(stats.month_revenue_kobo / 100)} detail="Verified successful payments only" icon={Activity} />
-          <Metric label="Lifetime revenue" value={money(stats.lifetime_revenue_kobo / 100)} detail={`${stats.successful_payments} successful payments`} icon={Wallet} />
+          <Metric label="Revenue this month" value={money(stats.month_revenue_kobo / 100)} detail="Successful test-mode records only" icon={Activity} />
+          <Metric label="Lifetime revenue" value={money(stats.lifetime_revenue_kobo / 100)} detail={`${stats.successful_payments} successful test payments`} icon={Wallet} />
           <Metric label="Products listed" value={stats.products.toLocaleString()} detail="Across all businesses" icon={Package} />
           <Metric label="Business customers" value={stats.customers.toLocaleString()} detail="Customer records in workspaces" icon={ShoppingBag} />
         </div>
@@ -76,7 +76,7 @@ export default function Admin() {
           <section className="card overflow-hidden"><div className="border-b border-line p-4"><h2 className="font-semibold">Recently created businesses</h2></div><div className="overflow-x-auto"><table className="table stack"><thead><tr><th>Business</th><th>Location</th><th>Joined</th></tr></thead><tbody>{stats.recent_businesses?.length ? stats.recent_businesses.map((b, i) => <tr key={b.name + i}><td><b>{b.name}</b><span className="block text-xs text-muted">{b.email || "No email listed"}</span></td><td data-label="Location">{b.city || "—"}</td><td data-label="Joined">{date(b.created_at)}</td></tr>) : <tr><td colSpan={3} className="text-muted">No businesses registered yet.</td></tr>}</tbody></table></div></section>
           <section className="card overflow-hidden"><div className="border-b border-line p-4"><h2 className="font-semibold">Recent payment activity</h2></div><div className="overflow-x-auto"><table className="table stack"><thead><tr><th>Business</th><th>Amount</th><th>Status</th></tr></thead><tbody>{stats.recent_payments?.length ? stats.recent_payments.map((p) => <tr key={p.reference}><td><b>{p.business || "Unknown business"}</b><span className="block text-xs text-muted">{p.reference}</span></td><td data-label="Amount">{money(p.amount_kobo / 100)}</td><td data-label="Status"><span className="capitalize">{p.status}</span><span className="block text-xs text-muted">{date(p.paid_at)}</span></td></tr>) : <tr><td colSpan={3} className="text-muted">No payment records yet.</td></tr>}</tbody></table></div></section>
         </div>
-        <p className="mt-5 text-xs text-muted">Statistics are fetched on demand from Supabase. Revenue includes only payment records marked successful after verification; recurring revenue is an estimate based on active subscriptions.</p>
+        <p className="mt-5 text-xs text-muted">Statistics are fetched on demand from Supabase. Paystack is in Test Mode, so payment totals and recurring revenue are test figures, not collected income.</p>
       </>}
     </>
   );
