@@ -159,6 +159,14 @@ export function Home() {
                 <Button href={`/signup?plan=${p.id}`} variant="primary" size="lg" className="mt-auto">Choose {p.name}</Button>
               </article>
             ))}
+            <article className="card relative flex flex-col overflow-hidden border-2 border-dashed border-primary/50 p-7">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="!text-xl">OjaDesk Premium</h3>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">Coming soon</span>
+              </div>
+              <p className="mt-4 text-sm text-muted">We're working on an expanded OjaDesk experience. Premium will be announced when it's ready.</p>
+              <button type="button" disabled className="btn btn-secondary mt-6 w-full cursor-not-allowed opacity-60">Not available yet</button>
+            </article>
           </div>
         </section>
 

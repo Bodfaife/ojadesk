@@ -4,5 +4,5 @@ export const BRAND = {
   short: "Business Hub",
   parent: "Pips Technologies",
   tagline: "Your entire business. One place.",
-  domain: "pipsbusiness.com",
+  domain: "oja-desk.vercel.app/site",
 };
