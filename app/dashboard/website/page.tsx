@@ -4,14 +4,14 @@ import { Copy, Eye, Pencil, Rocket } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { slug } from "@/lib/utils";
 import { BRAND } from "@/lib/brand";
-import { Badge, Button, Card, DemoNote, Modal, More, PageHeader } from "@/components/ui";
+import { Badge, Button, Card, Modal, More, PageHeader } from "@/components/ui";
 import { SitePreview } from "@/components/website-builder/SitePreview";
 import { templates } from "@/components/website-builder/templates";
 
 export default function Website() {
   const { site, products, set, toast } = useStore();
   const [view, setView] = useState(false);
-  const url = `${slug(site.name)}.${BRAND.domain}`;
+  const url = `${BRAND.domain}/${slug(site.name)}`;
   const live = site.status === "published";
   return (
     <>
@@ -29,7 +29,6 @@ export default function Website() {
               <div><dt className="text-muted">Last updated</dt><dd className="font-semibold">{site.updated}</dd></div>
               <div><dt className="text-muted">Template</dt><dd className="font-semibold">{templates.find((t) => t.id === site.template)?.name}</dd></div>
             </dl>
-            <div className="mt-4"><DemoNote>Custom subdomains go live once hosting is connected.</DemoNote></div>
           </Card>
           <Card title="Try another look" action={<More href="/dashboard/website/templates">All templates</More>}><p className="text-sm text-muted">Your text and products stay when you change template.</p></Card>
           {live && <Button variant="ghost" onClick={() => { set("site", { ...site, status: "draft" }); toast("Website moved to draft"); }}>Unpublish website</Button>}
