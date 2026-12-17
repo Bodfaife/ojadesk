@@ -4,10 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, CircleAlert, Loader2 } from "lucide-react";
 import { Card, Button } from "@/components/ui";
-import { readSession } from "@/lib/supabase";
-
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 export function PaymentReturn() {
   const params = useSearchParams();
@@ -23,16 +19,9 @@ export function PaymentReturn() {
         setMessage("We couldn't find a payment reference. Check your billing history.");
         return;
       }
-      const session = readSession();
-      if (!session) {
-        setStatus("error");
-        setMessage("Your session has expired. Sign in again, then return to Billing to check your payment.");
-        return;
-      }
       try {
-        const response = await fetch(SUPABASE_URL + "/functions/v1/paystack-billing", {
-          method: "POST",
-          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
+        const response = await fetch("/api/billing", {
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "verify", reference }),
         });
         const result = await response.json();
