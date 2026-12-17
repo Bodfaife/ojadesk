@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Dropdown label="Account menu" trigger={<><Avatar name={account.business} size={30} /><ChevronDown size={14} className="hidden sm:block" /></>}>
               {(close) => (<>
                 <div className="border-b border-line px-3 py-2"><p className="text-sm font-semibold">{account.business}</p><p className="truncate text-xs text-muted">{account.email}</p></div>
-                <Link href="/dashboard/settings" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><Settings size={16} />Business profile</Link>
+                <Link href="/dashboard/settings" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><Settings size={16} />Settings</Link>
                 <DownloadAppAction onDone={close} />
                 <Link href="/dashboard/billing" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><CreditCard size={16} />Billing &amp; Plan</Link>
                 {isOwner && <Link href="/admin" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"><ShieldCheck size={16} />CEO Dashboard</Link>}
