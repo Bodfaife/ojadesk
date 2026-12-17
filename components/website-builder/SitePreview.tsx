@@ -1,5 +1,5 @@
 "use client";
-import { MapPin, MessageCircle, Phone, ArrowUpRight, Clock3, Truck, Sparkles } from "lucide-react";
+import { MapPin, MessageCircle, Phone, Clock3, Truck, Sparkles } from "lucide-react";
 import type { Product, Site } from "@/types";
 import { cx, naira } from "@/lib/utils";
 import { ProductArt } from "@/components/ui/art";
@@ -43,7 +43,7 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[.24em] opacity-55">A considered collection</p>
             <p className="text-3xl font-medium leading-[1.05] @lg:text-5xl" style={head}>{site.heroTitle}</p>
             <p className="mt-4 max-w-sm text-sm leading-6 opacity-70">{site.heroText}</p>
-            <span className="mt-5 inline-flex items-center gap-2 border-b border-current pb-1 text-xs font-bold">{site.cta}<ArrowUpRight size={14}/></span>
+            <span className="mt-5 inline-flex border-b border-current pb-1 text-xs font-bold">{site.cta}</span>
           </div>
           <div className="order-1 grid grid-cols-[1.2fr_.8fr] gap-2 @lg:order-2">
             {site.heroImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={site.heroImage} alt="" className="col-span-2 aspect-[5/3] w-full object-cover"/> : <>{art(0,"basket","aspect-[4/5] w-full")}{art(1,"mug","mt-8 aspect-[4/5] w-full")}</>}
@@ -83,11 +83,11 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[.22em] text-amber-300">Professional support you can rely on</p>
           <p className="max-w-2xl text-3xl font-bold leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p>
           <p className="mt-4 max-w-lg text-sm leading-6 text-white/75">{site.heroText}</p>
-          <span className="mt-6 inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-xs font-bold text-[#14205c]">{site.cta}<ArrowUpRight size={14}/></span>
+          <span className="mt-6 inline-flex rounded-md bg-white px-5 py-3 text-xs font-bold text-[#14205c]">{site.cta}</span>
         </div>
       ) : logistics ? (
         <div {...box("hero", "grid gap-5 border-b-4 border-orange-600 px-5 py-8 @lg:grid-cols-[1.2fr_.8fr] @lg:items-center")}>
-          <div><p className="mb-3 text-[10px] font-bold uppercase tracking-[.22em] text-orange-700">Pickup · Delivery · Tracking</p><p className="text-3xl font-extrabold leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p><p className="mt-3 max-w-md text-sm leading-6 opacity-70">{site.heroText}</p><span className="mt-5 inline-flex items-center gap-2 rounded-md px-5 py-3 text-xs font-bold text-white" style={{background:site.accent}}>{site.cta}<ArrowUpRight size={14}/></span></div>
+          <div><p className="mb-3 text-[10px] font-bold uppercase tracking-[.22em] text-orange-700">Pickup · Delivery · Tracking</p><p className="text-3xl font-extrabold leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p><p className="mt-3 max-w-md text-sm leading-6 opacity-70">{site.heroText}</p><span className="mt-5 inline-flex rounded-md px-5 py-3 text-xs font-bold text-white" style={{background:site.accent}}>{site.cta}</span></div>
           <div className="rounded-2xl p-5 text-white" style={{background:site.accent}}><Truck size={30}/><p className="mt-5 text-lg font-bold">On the move</p><div className="mt-4 space-y-3 text-xs text-white/80"><p className="border-l border-white/50 pl-3">Pickup confirmed</p><p className="border-l border-white/50 pl-3">In transit</p><p className="border-l border-white/50 pl-3">Delivered safely</p></div></div>
         </div>
       ) : (
@@ -99,7 +99,7 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
 
       {site.sections.products && (
         <div {...box("products", cx("px-5 py-7", food && "bg-[#fff4e8]", beauty && "bg-[#fbedf2]", furniture && "bg-[#eee6da]"))}>
-          <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] opacity-50">{food ? "The menu" : beauty ? "Feel your best" : fashion ? "Curated for you" : furniture ? "The collection" : "Explore"}</p><p className="mt-1 text-lg font-bold" style={head}>{productTitle}</p></div><span className="text-[10px] font-semibold opacity-55">View all ↗</span></div>
+          <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] opacity-50">{food ? "The menu" : beauty ? "Feel your best" : fashion ? "Curated for you" : furniture ? "The collection" : "Explore"}</p><p className="mt-1 text-lg font-bold" style={head}>{productTitle}</p></div><span className="text-[10px] font-semibold opacity-55">View all</span></div>
           {goods.length ? <div className={cx("grid grid-cols-2 gap-3", site.columns === 3 && "@lg:grid-cols-3")}>{goods.map((p) => <div key={p.id} className={cx((fashion || furniture) && "bg-white/60 p-2", food && "rounded-xl bg-white p-2")}><ProductArt art={p.art} image={p.image} className={cx("aspect-square w-full", food || beauty ? "rounded-xl" : "rounded-sm")}/><p className="mt-2 truncate text-xs font-semibold">{p.name}</p><p className="text-xs"><b style={{ color: site.accent }}>{naira(p.discount || p.price)}</b>{!!p.discount && <s className="ml-1.5 opacity-50">{naira(p.price)}</s>}</p></div>)}</div> : <p className="text-xs opacity-60">Products you add will appear here.</p>}
         </div>
       )}
@@ -114,7 +114,7 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
         <p className="mb-1 text-lg font-bold" style={head}>{food ? "Come hungry" : beauty ? "Book an appointment" : logistics ? "Send or track a delivery" : "Visit or get in touch"}</p>
         {site.sections.location && <p className="flex items-center gap-2"><MapPin size={14}/>{site.address}</p>}
         <p className="flex items-center gap-2"><Phone size={14}/>{site.phone}</p><p className="opacity-70">{site.email}</p>
-        {site.sections.whatsapp && <span className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#1da851] px-4 py-2 font-bold text-white"><MessageCircle size={14}/>Chat on WhatsApp</span>}
+        {site.sections.whatsapp && (site.whatsapp || site.phone) && <a href={`https://wa.me/${(site.whatsapp || site.phone).replace(/\\D/g, "")}?text=${encodeURIComponent(`Hello, I found ${site.name} on your website and would like to make an enquiry.`)}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#1da851] px-4 py-2 font-bold text-white"><MessageCircle size={14}/>Chat on WhatsApp</a>}
       </div>
       <div {...box("footer", "px-5 py-4 text-[11px] text-white")} style={{ background: site.accent }}>{site.footer}</div>
     </div>
