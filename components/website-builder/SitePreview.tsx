@@ -13,7 +13,7 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
   const head = { fontFamily: fonts[site.font] };
   const goods = products.filter((p) => p.kind === "product").slice(0, site.columns * 2);
   const services = products.filter((p) => p.kind === "service").slice(0, 4);
-  const rawWhatsapp = (site.whatsapp || site.phone).replace(/\\D/g, "");
+  const rawWhatsapp = (site.whatsapp || site.phone).replace(/\D/g, "");
   const whatsappNumber = rawWhatsapp.startsWith("0") ? `234${rawWhatsapp.slice(1)}` : rawWhatsapp;
   const food = site.template === "table";
   const fashion = site.template === "atelier";
