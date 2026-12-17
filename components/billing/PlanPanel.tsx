@@ -78,6 +78,16 @@ export function PlanPanel() {
     ["Customers saved", customers.length, 200],
   ];
 
+  const premiumFeatures = [
+    "Everything included in the Starter plan",
+    "Higher product and service catalogue capacity",
+    "More monthly Graphics Studio design credits",
+    "Connect your own custom domain",
+    "Inventory and stock-level tracking",
+    "Advanced sales and business performance insights",
+    "Priority customer support",
+  ];
+
   return <div className="grid gap-4">
     <Card title="Your subscription" action={<Badge tone="info">Launch plan</Badge>}>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -111,7 +121,9 @@ export function PlanPanel() {
     <Card title="Included with your plan"><ul className="grid gap-2 text-sm">{plan.features.map(f => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-primary" />{f}</li>)}</ul></Card>
     <Card title="OjaDesk Premium" action={<Badge tone="warn">Coming soon</Badge>}>
       <div className="flex items-center gap-2"><Sparkles size={18} className="text-primary" /><strong>More room to grow</strong></div>
-      <p className="mt-2 text-sm text-muted">Premium features are being prepared. You cannot subscribe to this plan yet.</p>
+      <p className="mt-2 text-sm text-muted">Premium is being prepared for businesses that need more control, capacity and insight. Here is what we are planning:</p>
+      <ul className="mt-4 grid gap-2 text-sm">{premiumFeatures.map(f => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-primary" />{f}</li>)}</ul>
+      <p className="mt-3 text-xs text-muted">Premium is not available for purchase yet. Final limits and availability will be announced before launch.</p>
     </Card>
     <Card title="Workspace usage"><ul className="grid gap-4">{usage.map(([label, value, max]) => <li key={label}><div className="mb-1 flex justify-between text-sm"><span>{label}</span><span className="text-muted">{value} / {max}</span></div><div className="h-2 rounded-full bg-subtle"><div className="h-2 rounded-full bg-primary" style={{ width: Math.min(100, value / max * 100) + "%" }} /></div></li>)}</ul></Card>
     {history.length > 0 && <Card title="Recent payments"><div className="grid gap-3">{history.map(item => <div key={item.reference} className="flex items-center justify-between gap-3 border-b border-subtle pb-2 text-sm last:border-0"><div><p className="font-medium">{naira(item.amount_kobo / 100)}</p><p className="text-xs text-muted">{new Date(item.created_at).toLocaleDateString("en-NG")}</p></div><Badge tone={item.status === "success" ? "ok" : item.status === "pending" ? "warn" : "bad"}>{item.status}</Badge></div>)}</div></Card>}
