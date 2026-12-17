@@ -4,10 +4,6 @@ import { Check, CreditCard, Sparkles } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { naira, PLANS } from "@/lib/utils";
 import { Badge, Button, Card } from "@/components/ui";
-import { readSession } from "@/lib/supabase";
-
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 type RenewalMode = "manual" | "auto";
 type BillingRecord = { status: string; renewal_mode: RenewalMode; current_period_end: string | null; paystack_subscription_code?: string | null };
@@ -22,12 +18,9 @@ export function PlanPanel() {
   const [billingError, setBillingError] = useState("");
 
   const loadBilling = useCallback(async () => {
-    const session = readSession();
-    if (!session) return;
-    const headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token };
     const [subRes, payRes] = await Promise.all([
-      fetch(SUPABASE_URL + "/rest/v1/billing_subscriptions?select=status,renewal_mode,current_period_end,paystack_subscription_code&limit=1", { headers }),
-      fetch(SUPABASE_URL + "/rest/v1/billing_payments?select=reference,status,amount_kobo,created_at&order=created_at.desc&limit=5", { headers }),
+      fetch("/api/data/billing_subscriptions?select=status,renewal_mode,current_period_end,paystack_subscription_code&limit=1", { cache: "no-store" }),
+      fetch("/api/data/billing_payments?select=reference,status,amount_kobo,created_at&order=created_at.desc&limit=5", { cache: "no-store" }),
     ]);
     if (subRes.ok) {
       const rows = await subRes.json();
@@ -43,16 +36,9 @@ export function PlanPanel() {
     setLoading(true);
     setBillingError("");
     try {
-      const session = readSession();
-      if (!session) throw new Error("Your session has expired. Please sign in again.");
-      const response = await fetch(SUPABASE_URL + "/functions/v1/paystack-billing", {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + session.access_token,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ action: "initialize", renewalMode }),
+      const response = await fetch("/api/billing", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "initialize", renewalMode, idempotencyKey: crypto.randomUUID() }),
       });
       const result = await response.json();
       if (!response.ok || !result.authorization_url) throw new Error(result.error || "Could not start checkout.");
@@ -67,9 +53,7 @@ export function PlanPanel() {
 
   const manageSubscription = async () => {
     try {
-      const session = readSession();
-      if (!session) throw new Error("Your session has expired. Please sign in again.");
-      const response = await fetch(SUPABASE_URL + "/functions/v1/paystack-billing", { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ action: "manage" }) });
+      const response = await fetch("/api/billing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "manage" }) });
       const result = await response.json();
       if (!response.ok || !result.link) throw new Error(result.error || "Could not open subscription management.");
       window.location.assign(result.link);
