@@ -12,11 +12,14 @@ export function DownloadAppAction({ onDone }: { onDone?: () => void }) {
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [help, setHelp] = useState(false);
+  const [platform, setPlatform] = useState<"ios" | "android" | "other">("other");
 
   useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
     setInstalled(standalone);
+    const ua = navigator.userAgent;
+    setPlatform(/iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/i.test(ua) ? "android" : "other");
 
     const onPrompt = (event: Event) => {
       event.preventDefault();
@@ -58,9 +61,9 @@ export function DownloadAppAction({ onDone }: { onDone?: () => void }) {
       {help && (
         <div className="mx-2 mb-2 rounded-lg border border-line bg-subtle p-3 text-xs text-muted" role="status">
           <p className="mb-1 font-semibold text-ink">Install OjaDesk</p>
-          {/iPhone|iPad|iPod/.test(navigator.userAgent) ? (
+          {platform === "ios" ? (
             <p>In Safari, tap Share, then choose <strong className="text-ink">Add to Home Screen</strong>.</p>
-          ) : /Android/i.test(navigator.userAgent) ? (
+          ) : platform === "android" ? (
             <p>Open your browser menu (⋮) and choose <strong className="text-ink">Install app</strong> or <strong className="text-ink">Add to Home screen</strong>.</p>
           ) : (
             <p>Use the install icon in your browser's address bar, or choose <strong className="text-ink">Install OjaDesk</strong> from the browser menu.</p>
