@@ -1,19 +1,55 @@
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
-const SESSION_KEY = "ojadesk-auth-session";
 export type AuthUser = { id: string; email?: string; user_metadata?: Record<string, unknown> };
-export type AuthSession = { access_token: string; refresh_token: string; expires_at?: number; expires_in?: number; user: AuthUser };
-const config = () => { if (!URL || !KEY) throw new Error("OjaDesk is not connected to Supabase. Check the deployment environment variables."); };
-export function readSession(): AuthSession | null { if (typeof window === "undefined") return null; try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); return s?.access_token ? s : null; } catch { return null; } }
-function writeSession(s: AuthSession | null) { if (typeof window !== "undefined") { if (s) { const normalized = { ...s, expires_at: s.expires_at ?? (s.expires_in ? Math.floor(Date.now()/1000) + s.expires_in : undefined) }; localStorage.setItem(SESSION_KEY, JSON.stringify(normalized)); } else localStorage.removeItem(SESSION_KEY); } }
-async function auth(path: string, body?: unknown, token?: string) { config(); const r = await fetch(`${URL}/auth/v1/${path}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body ?? {}) }); const j = await r.json(); if (!r.ok) throw new Error(j.msg || j.message || j.error_description || j.error || "Authentication failed"); return j; }
-export async function signUp(email: string, password: string, fullName: string, phone: string) { const redirect = typeof window !== "undefined" ? `?redirect_to=${encodeURIComponent(`${window.location.origin}/verify-email`)}` : ""; const j = await auth(`signup${redirect}`, { email, password, data: { full_name: fullName, phone } }); if (j.access_token) writeSession(j as AuthSession); return j; }
-export async function signIn(email: string, password: string) { const j = await auth("token?grant_type=password", { email, password }); writeSession(j as AuthSession); return j as AuthSession; }
-export async function verifyEmail(email: string, token: string) { const j = await auth("verify", { type: "signup", email, token }); if (j.access_token) writeSession(j as AuthSession); return j; }
-export async function resendCode(email: string) { return auth("resend", { type: "signup", email }); }
-export async function sendReset(email: string) { return auth("recover", { email, redirect_to: `${window.location.origin}/reset-password` }); }
-export async function updatePassword(password: string) { const s = readSession(); if (!s) throw new Error("Your reset session has expired. Request another link."); config(); const r = await fetch(`${URL}/auth/v1/user`, { method: "PUT", headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json" }, body: JSON.stringify({ password }) }); const j = await r.json(); if (!r.ok) throw new Error(j.message || "Could not update password"); return j; }
-export async function getSessionUser() { if (typeof window !== "undefined" && window.location.hash.includes("access_token=")) { const h = new URLSearchParams(window.location.hash.slice(1)); const access_token = h.get("access_token"); const refresh_token = h.get("refresh_token"); if (access_token && refresh_token) { const user = h.get("user") ? JSON.parse(h.get("user")!) : { id: "", email: "" }; writeSession({ access_token, refresh_token, expires_in: Number(h.get("expires_in") || 3600), user } as AuthSession); window.history.replaceState({}, "", window.location.pathname + window.location.search); } } let s = readSession(); if (!s) return null; if (s.expires_at && s.expires_at < Math.floor(Date.now()/1000)+60) { try { const j = await auth("token?grant_type=refresh_token", { refresh_token: s.refresh_token }); s = j as AuthSession; writeSession(s); } catch { writeSession(null); return null; } } config(); const r = await fetch(`${URL}/auth/v1/user`, { headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}` } }); if (!r.ok) { writeSession(null); return null; } const user = await r.json(); writeSession({ ...s, user }); return user as AuthUser; }
-export async function signOut() { const s = readSession(); if (s) { try { await auth("logout", {}, s.access_token); } finally { writeSession(null); } } }
-export async function db<T>(table: string, method: string, body?: unknown, query = "", prefer = "return=representation"): Promise<T> { const s = readSession(); if (!s) throw new Error("Please log in again."); config(); const r = await fetch(`${URL}/rest/v1/${table}${query ? `?${query}` : ""}`, { method, headers: { apikey: KEY, Authorization: `Bearer ${s.access_token}`, "Content-Type": "application/json", Prefer: prefer }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); const raw = await r.text(); let j: any; try { j = raw ? JSON.parse(raw) : null; } catch { j = raw; } if (!r.ok) throw new Error(j?.message || j?.details || `Database request failed (${r.status})`); return j as T; }
-export function clearSession() { writeSession(null); }
+export type AuthSession = { user: AuthUser };
+
+async function authRequest(action: string, values: Record<string, unknown> = {}) {
+  const response = await fetch("/api/auth", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...values }), cache: "no-store",
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Authentication failed.");
+  return result;
+}
+export function readSession(): null { return null; }
+export async function signUp(email: string, password: string, fullName: string, phone: string) {
+  return authRequest("signup", { email, password, fullName, phone });
+}
+export async function signIn(email: string, password: string) {
+  const result = await authRequest("signin", { email, password });
+  return result as AuthSession;
+}
+export async function verifyEmail(email: string, token: string) { return authRequest("verify", { email, token }); }
+export async function resendCode(email: string) { return authRequest("resend", { email }); }
+export async function sendReset(email: string) { return authRequest("recover", { email }); }
+export async function updatePassword(password: string) { return authRequest("update-password", { password }); }
+export async function getSessionUser() {
+  if (typeof window !== "undefined" && window.location.hash.includes("access_token=")) {
+    const h = new URLSearchParams(window.location.hash.slice(1));
+    const access_token = h.get("access_token");
+    const refresh_token = h.get("refresh_token");
+    if (access_token && refresh_token) {
+      await authRequest("set-session", { access_token, refresh_token, expires_in: Number(h.get("expires_in") || 3600) });
+      window.history.replaceState({}, "", window.location.pathname + window.location.search);
+    }
+  }
+  const response = await fetch("/api/auth", { cache: "no-store" });
+  if (response.status === 401) return null;
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Could not check your session.");
+  return (result.user ?? null) as AuthUser | null;
+}
+export async function signOut() { await authRequest("signout"); }
+export async function db<T>(table: string, method: string, body?: unknown, query = "", prefer = "return=representation"): Promise<T> {
+  if (!URL) throw new Error("OjaDesk is not connected to Supabase.");
+  const response = await fetch(`/api/data/${encodeURIComponent(table)}${query ? `?${query}` : ""}`, {
+    method, headers: { Prefer: prefer, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }), cache: "no-store",
+  });
+  const raw = await response.text();
+  let result: any;
+  try { result = raw ? JSON.parse(raw) : null; } catch { result = raw; }
+  if (!response.ok) throw new Error(result?.message || result?.details || `Database request failed (${response.status})`);
+  return result as T;
+}
+export function clearSession() { void authRequest("signout"); }
