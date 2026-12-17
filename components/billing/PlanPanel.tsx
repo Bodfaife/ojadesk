@@ -10,7 +10,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 type RenewalMode = "manual" | "auto";
-type BillingRecord = { status: string; renewal_mode: RenewalMode; current_period_end: string | null };
+type BillingRecord = { status: string; renewal_mode: RenewalMode; current_period_end: string | null; paystack_subscription_code?: string | null };
 
 export function PlanPanel() {
   const { products, customers, toast } = useStore();
@@ -26,7 +26,7 @@ export function PlanPanel() {
     if (!session) return;
     const headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token };
     const [subRes, payRes] = await Promise.all([
-      fetch(SUPABASE_URL + "/rest/v1/billing_subscriptions?select=status,renewal_mode,current_period_end&limit=1", { headers }),
+      fetch(SUPABASE_URL + "/rest/v1/billing_subscriptions?select=status,renewal_mode,current_period_end,paystack_subscription_code&limit=1", { headers }),
       fetch(SUPABASE_URL + "/rest/v1/billing_payments?select=reference,status,amount_kobo,created_at&order=created_at.desc&limit=5", { headers }),
     ]);
     if (subRes.ok) {
@@ -65,7 +65,7 @@ export function PlanPanel() {
     }
   };
 
-  const usage: [string, number, number][] = [
+  const manageSubscription = async () => {\n    try {\n      const session = readSession();\n      if (!session) throw new Error("Your session has expired. Please sign in again.");\n      const response = await fetch(SUPABASE_URL + "/functions/v1/paystack-billing", { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ action: "manage" }) });\n      const result = await response.json();\n      if (!response.ok || !result.link) throw new Error(result.error || "Could not open subscription management.");\n      window.location.assign(result.link);\n    } catch (error) { toast(error instanceof Error ? error.message : "Could not manage subscription."); }\n  };\n\n  const usage: [string, number, number][] = [
     ["Products and services", products.length, plan.products],
     ["Customers saved", customers.length, 200],
   ];
@@ -88,7 +88,7 @@ export function PlanPanel() {
         </label>
         <label className="flex cursor-pointer gap-3 rounded-xl border border-subtle p-3">
           <input type="radio" name="renewal" checked={renewalMode === "auto"} onChange={() => setRenewalMode("auto")} className="mt-1 accent-current" />
-          <span className="min-w-0 flex-1"><strong className="block text-sm">Automatic monthly renewal</strong><span className="mt-1 block text-xs text-muted">Explicitly authorise Paystack to charge your saved payment method ₦3,000 every month. You can manage or cancel the subscription.</span></span>
+          <span className="min-w-0 flex-1"><strong className="block text-sm">Automatic monthly renewal</strong><span className="mt-1 block text-xs text-muted">Explicitly authorise Paystack to charge your saved payment method ₦3,000 every month. You can manage or cancel it through Paystack.</span></span>
         </label>
       </div>
       <p className="mt-3 text-xs text-muted">Auto-renewal is optional. Your card details are handled by Paystack; OjaDesk does not store them.</p>
@@ -96,7 +96,7 @@ export function PlanPanel() {
       <Button className="mt-4 w-full" onClick={startPayment} disabled={loading}>
         <CreditCard size={16} />{loading ? "Connecting to Paystack…" : "Continue to secure payment"}
       </Button>
-      <p className="mt-2 text-center text-[11px] text-muted">Paystack Test Mode is currently enabled. No real money will be collected.</p>
+      {subscription?.renewal_mode === "auto" && subscription.status === "active" && subscription.paystack_subscription_code && <Button variant="secondary" className="mt-3 w-full" onClick={manageSubscription}>Manage or cancel automatic renewal</Button>}\n      <p className="mt-2 text-center text-[11px] text-muted">Paystack Test Mode is currently enabled. No real money will be collected.</p>
     </Card>
 
     <Card title="Included with your plan"><ul className="grid gap-2 text-sm">{plan.features.map(f => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-primary" />{f}</li>)}</ul></Card>
