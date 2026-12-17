@@ -67,7 +67,7 @@ export default function Editor() {
         </aside>
         <main className={cx("min-h-0 min-w-0 flex-1 overflow-auto bg-subtle p-3 md:block md:p-6", mobile !== "preview" && "hidden")}>
           <div className={cx("mx-auto overflow-hidden rounded-xl border border-line-2 shadow-lg transition-[max-width]", device === "mobile" ? "max-w-[375px]" : "max-w-4xl")}>
-            <div className="truncate border-b border-black/10 bg-white px-4 py-2 text-xs text-gray-500">{slug(site.name)}.{BRAND.domain}</div>
+            <div className="truncate border-b border-black/10 bg-white px-4 py-2 text-xs text-gray-500">{BRAND.domain}/{slug(site.name)}</div>
             <SitePreview site={site} products={products} selected={clean ? undefined : selected} onSelect={clean ? undefined : pick} />
           </div>
         </main>
