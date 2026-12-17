@@ -78,7 +78,7 @@ export default function Onboarding() {
             </div>
             <p className="mb-2 mt-6 text-sm font-medium">Colour</p>
             <div className="flex flex-wrap gap-2">{["#1F6F54", "#1E3A8A", "#A63D1F", "#9D3C6B", "#7A4B25", "#C2410C", "#1C1917"].map((c) => <button type="button" key={c} aria-label={`Colour ${c}`} aria-pressed={f.accent === c} onClick={() => up("accent")(c)} className={cx("size-9 rounded-full border-2 border-surface", f.accent === c && "ring-2 ring-primary")} style={{ background: c }} />)}</div>
-            <p className="mt-4 text-sm text-muted">Your address will be <b className="text-ink">{slug(f.business)}.{BRAND.domain}</b></p>
+            <p className="mt-4 text-sm text-muted">Your address will be <b className="text-ink">{BRAND.domain}/{slug(f.business)}</b></p>
           </>}
           {step === 4 && <div className="card border-2 border-primary p-5"><b className="text-lg">OjaDesk</b><span className="mt-2 block font-display text-3xl font-extrabold">₦3,000<span className="text-sm font-medium text-muted"> / month</span></span><p className="mt-3 text-sm text-muted">Everything you need to establish your business online and manage your products and customers.</p><ul className="mt-4 grid gap-2 text-sm text-muted">{["Business website on a free subdomain","Products and services catalogue","Customer records and follow-up reminders","Graphics Studio","Basic business overview"].map(x=><li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-primary"/>{x}</li>)}</ul><p className="mt-4 text-xs text-muted">Social inbox, connected social messaging and chats are not included in this release.</p></div>}
           <div className="mt-8 flex justify-between gap-3">
