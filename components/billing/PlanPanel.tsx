@@ -65,7 +65,18 @@ export function PlanPanel() {
     }
   };
 
-  const manageSubscription = async () => {\n    try {\n      const session = readSession();\n      if (!session) throw new Error("Your session has expired. Please sign in again.");\n      const response = await fetch(SUPABASE_URL + "/functions/v1/paystack-billing", { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ action: "manage" }) });\n      const result = await response.json();\n      if (!response.ok || !result.link) throw new Error(result.error || "Could not open subscription management.");\n      window.location.assign(result.link);\n    } catch (error) { toast(error instanceof Error ? error.message : "Could not manage subscription."); }\n  };\n\n  const usage: [string, number, number][] = [
+  const manageSubscription = async () => {
+    try {
+      const session = readSession();
+      if (!session) throw new Error("Your session has expired. Please sign in again.");
+      const response = await fetch(SUPABASE_URL + "/functions/v1/paystack-billing", { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ action: "manage" }) });
+      const result = await response.json();
+      if (!response.ok || !result.link) throw new Error(result.error || "Could not open subscription management.");
+      window.location.assign(result.link);
+    } catch (error) { toast(error instanceof Error ? error.message : "Could not manage subscription."); }
+  };
+
+  const usage: [string, number, number][] = [
     ["Products and services", products.length, plan.products],
     ["Customers saved", customers.length, 200],
   ];
@@ -96,7 +107,8 @@ export function PlanPanel() {
       <Button className="mt-4 w-full" onClick={startPayment} disabled={loading}>
         <CreditCard size={16} />{loading ? "Connecting to Paystack…" : "Continue to secure payment"}
       </Button>
-      {subscription?.renewal_mode === "auto" && subscription.status === "active" && subscription.paystack_subscription_code && <Button variant="secondary" className="mt-3 w-full" onClick={manageSubscription}>Manage or cancel automatic renewal</Button>}\n      <p className="mt-2 text-center text-[11px] text-muted">Paystack Test Mode is currently enabled. No real money will be collected.</p>
+      {subscription?.renewal_mode === "auto" && subscription.status === "active" && subscription.paystack_subscription_code && <Button variant="secondary" className="mt-3 w-full" onClick={manageSubscription}>Manage or cancel automatic renewal</Button>}
+      <p className="mt-2 text-center text-[11px] text-muted">Paystack Test Mode is currently enabled. No real money will be collected.</p>
     </Card>
 
     <Card title="Included with your plan"><ul className="grid gap-2 text-sm">{plan.features.map(f => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-primary" />{f}</li>)}</ul></Card>
