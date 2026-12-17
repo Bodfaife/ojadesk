@@ -23,7 +23,7 @@ const faqs: [string, string][] = [
   ["How will I pay?", "Plans are billed monthly in naira. Card, bank transfer and USSD payments are planned through Paystack. Payments are not switched on in this preview."],
   ["Can I manage WhatsApp and Instagram messages here?", "Connected social messaging is planned for a future OjaDesk release and is not part of the launch subscription."],
   ["Does it work on my phone?", "Yes. Every screen, including the website editor, is designed for phones as well as computers."],
-  ["Can I change plans?", "You can move between Starter and Growth from Billing. The change applies from your next renewal."],
+  ["Can I change plans?", "OjaDesk currently offers one simple monthly plan. More plan options may be introduced in a future release."],
 ];
 
 function Feature({ icon: Icon, title, text, children, className }: { icon: typeof Globe; title: string; text: string; children?: React.ReactNode; className?: string }) {
@@ -149,14 +149,14 @@ export function Home() {
         <section id="pricing" className={cx(wrap, "scroll-mt-20 py-20")}>
           <h2 className="!text-3xl">Simple monthly pricing</h2>
           <p className="mt-2 text-muted">In naira. No setup fee.</p>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 lg:max-w-4xl">
+          <div className="mt-8 grid gap-4 lg:max-w-xl">
             {PLANS.map((p) => (
-              <article key={p.id} className={cx("card flex flex-col p-7", p.id === "growth" && "!border-2 !border-primary")}>
-                <div className="flex items-center justify-between"><h3 className="!text-xl">{p.name}</h3>{p.id === "growth" && <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-[#241600]">Most tools</span>}</div>
+              <article key={p.id} className="card flex flex-col p-7">
+                <div className="flex items-center justify-between"><h3 className="!text-xl">{p.name}</h3></div>
                 <p className="mt-4"><span className="font-display text-4xl font-extrabold">{naira(p.price)}</span> <span className="text-muted">a month</span></p>
                 <p className="mt-2 text-sm text-muted">{p.blurb}</p>
                 <ul className="my-6 grid gap-2.5 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2.5"><Check size={17} className="mt-0.5 shrink-0 text-primary" />{f}</li>)}</ul>
-                <Button href={`/signup?plan=${p.id}`} variant={p.id === "growth" ? "primary" : "secondary"} size="lg" className="mt-auto">Choose {p.name}</Button>
+                <Button href={`/signup?plan=${p.id}`} variant="primary" size="lg" className="mt-auto">Choose {p.name}</Button>
               </article>
             ))}
           </div>

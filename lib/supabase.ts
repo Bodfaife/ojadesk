@@ -2,7 +2,7 @@ const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 const SESSION_KEY = "ojadesk-auth-session";
 export type AuthUser = { id: string; email?: string; user_metadata?: Record<string, unknown> };
-export type AuthSession = { access_token: string; refresh_token: string; expires_at?: number; user: AuthUser };
+export type AuthSession = { access_token: string; refresh_token: string; expires_at?: number; expires_in?: number; user: AuthUser };
 const config = () => { if (!URL || !KEY) throw new Error("OjaDesk is not connected to Supabase. Check the deployment environment variables."); };
 export function readSession(): AuthSession | null { if (typeof window === "undefined") return null; try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); return s?.access_token ? s : null; } catch { return null; } }
 function writeSession(s: AuthSession | null) { if (typeof window !== "undefined") { if (s) { const normalized = { ...s, expires_at: s.expires_at ?? (s.expires_in ? Math.floor(Date.now()/1000) + s.expires_in : undefined) }; localStorage.setItem(SESSION_KEY, JSON.stringify(normalized)); } else localStorage.removeItem(SESSION_KEY); } }
