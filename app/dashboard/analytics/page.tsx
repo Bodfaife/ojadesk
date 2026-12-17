@@ -1,0 +1,2 @@
+import { Card, PageHeader } from "@/components/ui";
+export default function Analytics(){return <><PageHeader title="Business insights" text="More detailed website and sales analytics are planned for a future release."/><Card title="Analytics are not available yet"><p className="text-sm text-muted">OjaDesk will only show verified activity from your business. Website visitor tracking and traffic-source reporting are not enabled in this launch version.</p></Card></>}

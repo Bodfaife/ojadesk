@@ -1,0 +1,9 @@
+export type PlanId = "starter";
+export interface Product { id: string; name: string; description: string; price: number; discount?: number; category: string; kind: "product" | "service"; stock: "in" | "low" | "out"; art: string; image?: string; }
+export interface Note { id: string; text: string; date: string; }
+export interface Customer { id: string; name: string; phone: string; email: string; source: string; last: string; notes: Note[]; followUp?: string; enquiries: { id: string; text: string; date: string; status: "Open" | "Replied" | "Closed" }[]; }
+export interface Message { id: string; from: "them" | "me"; text: string; time: string; }
+export interface Conversation { id: string; name: string; channel: "whatsapp" | "instagram" | "facebook"; unread: number; archived: boolean; messages: Message[]; }
+export interface Site { template: string; accent: string; font: "modern" | "classic" | "friendly"; name: string; logo?: string; heroTitle: string; heroText: string; heroImage?: string; cta: string; layout: "split" | "centered"; columns: 2 | 3; sections: { products: boolean; services: boolean; about: boolean; location: boolean; whatsapp: boolean }; nav: string[]; about: string; phone: string; whatsapp: string; email: string; address: string; footer: string; status: "draft" | "published"; updated: string; }
+export interface Design { id: string; name: string; template: string; headline: string; sub: string; offer: string; cta: string; bg: string; ink: string; accent: string; font: string; align: "left" | "center"; y: number; logo: boolean; image?: string; art: string; downloaded?: boolean; saved?: boolean; }
+export interface Account { fullName: string; email: string; phone: string; business: string; category: string; description: string; state: string; city: string; plan: PlanId; }
