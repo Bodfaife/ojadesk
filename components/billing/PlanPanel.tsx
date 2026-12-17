@@ -46,7 +46,12 @@ export function PlanPanel() {
         body: JSON.stringify({ action: "initialize", renewalMode, idempotencyKey }),
       });
       const result = await response.json();
-      if (!response.ok || !result.authorization_url) throw new Error(result.error || "Could not start checkout.");
+      if (!response.ok || !result.authorization_url) {
+        if (response.status !== 429 && !String(result.error ?? "").includes("already being processed")) {
+          sessionStorage.removeItem("oja-checkout-idempotency");
+        }
+        throw new Error(result.error || "Could not start checkout.");
+      }
       sessionStorage.removeItem("oja-checkout-idempotency");
       window.location.assign(result.authorization_url);
     } catch (error) {
