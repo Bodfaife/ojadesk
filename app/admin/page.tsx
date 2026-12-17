@@ -56,7 +56,8 @@ export default function Admin() {
         <PageHeader title="Platform overview" text="Live figures from OjaDesk's production database and verified billing records." />
         <Button variant="secondary" size="sm" onClick={() => void load()} disabled={busy}><RefreshCw size={15} className={busy ? "animate-spin" : ""} /> Refresh</Button>
       </div>
-      <div className="mb-4 rounded-xl border border-warn/30 bg-warn-soft p-3 text-sm text-warn">Paystack is currently in Test Mode. Payment totals shown here are test transactions, not live customer revenue.</div>\n      {error && <div className="card mb-4 border border-bad/30 p-4 text-sm" role="alert">{error}</div>}
+      <div className="mb-4 rounded-xl border border-warn/30 bg-warn-soft p-3 text-sm text-warn">Paystack is currently in Test Mode. Payment totals shown here are test transactions, not live customer revenue.</div>
+      {error && <div className="card mb-4 border border-bad/30 p-4 text-sm" role="alert">{error}</div>}
       {busy && !stats ? <div className="card p-8 text-sm text-muted">Loading live platform data…</div> : stats && <>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Metric label="Registered users" value={stats.users.toLocaleString()} detail="All Supabase Auth accounts" icon={Users} />
