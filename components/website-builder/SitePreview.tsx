@@ -13,6 +13,8 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
   const head = { fontFamily: fonts[site.font] };
   const goods = products.filter((p) => p.kind === "product").slice(0, site.columns * 2);
   const services = products.filter((p) => p.kind === "service").slice(0, 4);
+  const rawWhatsapp = (site.whatsapp || site.phone).replace(/\\D/g, "");
+  const whatsappNumber = rawWhatsapp.startsWith("0") ? `234${rawWhatsapp.slice(1)}` : rawWhatsapp;
   const food = site.template === "table";
   const fashion = site.template === "atelier";
   const beauty = site.template === "glow";
@@ -114,7 +116,7 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
         <p className="mb-1 text-lg font-bold" style={head}>{food ? "Come hungry" : beauty ? "Book an appointment" : logistics ? "Send or track a delivery" : "Visit or get in touch"}</p>
         {site.sections.location && <p className="flex items-center gap-2"><MapPin size={14}/>{site.address}</p>}
         <p className="flex items-center gap-2"><Phone size={14}/>{site.phone}</p><p className="opacity-70">{site.email}</p>
-        {site.sections.whatsapp && (site.whatsapp || site.phone) && <a href={`https://wa.me/${(site.whatsapp || site.phone).replace(/\D/g, "")}?text=${encodeURIComponent(`Hello, I found ${site.name} on your website and would like to make an enquiry.`)}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#1da851] px-4 py-2 font-bold text-white"><MessageCircle size={14}/>Chat on WhatsApp</a>}
+        {site.sections.whatsapp && whatsappNumber.length >= 10 && <a href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hello, I found ${site.name} on your website and would like to make an enquiry.`)}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#1da851] px-4 py-2 font-bold text-white"><MessageCircle size={14}/>Chat on WhatsApp</a>}
       </div>
       <div {...box("footer", "px-5 py-4 text-[11px] text-white")} style={{ background: site.accent }}>{site.footer}</div>
     </div>
