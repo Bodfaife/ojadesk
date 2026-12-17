@@ -1,75 +1,120 @@
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+"use client";
+import { MapPin, MessageCircle, Phone, ArrowUpRight, Clock3, Truck, Sparkles } from "lucide-react";
 import type { Product, Site } from "@/types";
 import { cx, naira } from "@/lib/utils";
 import { ProductArt } from "@/components/ui/art";
 import { fonts, templates } from "./templates";
 
 export type SectionId = "header" | "hero" | "products" | "services" | "about" | "contact" | "footer";
-/** The customer's website. Sized with container queries so desktop and phone previews are both truthful. */
+/** Sector-aware public website preview. Each template has its own visual hierarchy, not just a colour swap. */
 export function SitePreview({ site, products, selected, onSelect }: { site: Site; products: Product[]; selected?: SectionId; onSelect?: (s: SectionId) => void }) {
-  const paper = templates.find((t) => t.id === site.template)?.paper ?? "#fff";
+  const template = templates.find((t) => t.id === site.template);
+  const paper = template?.paper ?? "#fff";
   const head = { fontFamily: fonts[site.font] };
   const goods = products.filter((p) => p.kind === "product").slice(0, site.columns * 2);
   const services = products.filter((p) => p.kind === "service").slice(0, 4);
+  const food = site.template === "table";
+  const fashion = site.template === "atelier";
+  const beauty = site.template === "glow";
+  const furniture = site.template === "oak";
+  const professional = site.template === "brief";
+  const logistics = site.template === "route";
+  const centered = beauty || furniture || professional || site.layout === "centered";
+  const productTitle = food ? "From our kitchen" : fashion ? "The latest edit" : beauty ? "Treatments & services" : furniture ? "Made for your space" : logistics ? "What we deliver" : professional ? "How we can help" : "Shop the collection";
   const box = (id: SectionId, className: string) => ({
     className: cx(className, onSelect && "cursor-pointer -outline-offset-2 hover:outline-2 hover:outline-dashed hover:outline-blue-400", selected === id && "outline-2 outline-solid !outline-blue-600"),
     onClick: onSelect ? () => onSelect(id) : undefined,
   });
-  const label = { header: "Header" };
+  const art = (index: number, fallback: string, className: string) => <ProductArt art={goods[index]?.art ?? fallback} image={goods[index]?.image} className={className} />;
   return (
-    <div className="@container text-left" style={{ background: paper, color: "#17181c" }}>
-      <div {...box("header", "flex items-center justify-between gap-3 border-b border-black/10 px-5 py-3")} title={onSelect ? label.header : undefined}>
-        <span className="flex items-center gap-2 text-sm font-bold" style={head}>
+    <div className="@container overflow-hidden text-left" style={{ background: paper, color: "#17181c" }}>
+      <div {...box("header", cx("flex items-center justify-between gap-3 px-5 py-4", food && "bg-[#25150f] text-white", logistics && "border-b-4 border-orange-600", fashion && "border-b border-black/10", beauty && "border-b border-pink-200"))}>
+        <span className="flex items-center gap-2 text-sm font-bold tracking-tight" style={head}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {site.logo && <img src={site.logo} alt="" className="size-7 rounded object-cover" />}{site.name}
         </span>
         <span className="hidden gap-4 text-xs opacity-70 @lg:flex">{site.nav.map((n) => <span key={n}>{n}</span>)}</span>
         <span className="text-xs font-semibold @lg:hidden">Menu</span>
       </div>
-      <div {...box("hero", cx("grid items-center gap-6 px-5 py-8 @lg:py-12", site.layout === "split" ? "@lg:grid-cols-2" : "justify-items-center text-center"))}>
-        <div>
-          <p className="text-2xl font-bold leading-tight @lg:text-4xl" style={head}>{site.heroTitle}</p>
-          <p className={cx("mt-3 max-w-md text-sm opacity-75", site.layout === "centered" && "mx-auto")}>{site.heroText}</p>
-          <span className="mt-5 inline-block rounded-md px-4 py-2 text-xs font-bold text-white" style={{ background: site.accent }}>{site.cta}</span>
+
+      {fashion ? (
+        <div {...box("hero", "grid gap-5 px-5 pb-8 pt-5 @lg:grid-cols-[.85fr_1.15fr] @lg:items-center")}>
+          <div className="order-2 @lg:order-1">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[.24em] opacity-55">A considered collection</p>
+            <p className="text-3xl font-medium leading-[1.05] @lg:text-5xl" style={head}>{site.heroTitle}</p>
+            <p className="mt-4 max-w-sm text-sm leading-6 opacity-70">{site.heroText}</p>
+            <span className="mt-5 inline-flex items-center gap-2 border-b border-current pb-1 text-xs font-bold">{site.cta}<ArrowUpRight size={14}/></span>
+          </div>
+          <div className="order-1 grid grid-cols-[1.2fr_.8fr] gap-2 @lg:order-2">
+            {site.heroImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={site.heroImage} alt="" className="col-span-2 aspect-[5/3] w-full object-cover"/> : <>{art(0,"basket","aspect-[4/5] w-full")}{art(1,"mug","mt-8 aspect-[4/5] w-full")}</>}
+          </div>
         </div>
-        {site.heroImage
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={site.heroImage} alt="" className="aspect-[4/3] w-full max-w-md rounded-xl object-cover" />
-          : <div className="grid w-full max-w-md grid-cols-5 gap-2 rounded-xl p-3" style={{ background: site.accent }}>
-              <ProductArt art={goods[0]?.art ?? "basket"} image={goods[0]?.image} className="col-span-3 row-span-2 aspect-[3/4] size-full rounded-lg" />
-              <ProductArt art={goods[1]?.art ?? "pot"} image={goods[1]?.image} className="col-span-2 aspect-square size-full rounded-lg" />
-              <ProductArt art={goods[2]?.art ?? "mug"} image={goods[2]?.image} className="col-span-2 aspect-square size-full rounded-lg" />
-            </div>}
-      </div>
+      ) : food ? (
+        <div {...box("hero", "grid gap-5 bg-[#25150f] px-5 py-8 text-white @lg:grid-cols-2 @lg:items-center @lg:px-8")}>
+          <div>
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[.22em] text-orange-300">Freshly prepared · Made with care</p>
+            <p className="text-3xl font-extrabold leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p>
+            <p className="mt-3 max-w-md text-sm leading-6 text-white/70">{site.heroText}</p>
+            <span className="mt-5 inline-flex rounded-full px-5 py-3 text-xs font-bold text-white" style={{background:site.accent}}>{site.cta}</span>
+            <p className="mt-4 flex items-center gap-2 text-[11px] text-white/60"><Clock3 size={13}/>Order ahead for pickup or delivery</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {site.heroImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={site.heroImage} alt="" className="col-span-2 aspect-[5/3] w-full rounded-2xl object-cover"/> : <>{art(0,"pot","col-span-2 aspect-[5/3] w-full rounded-2xl")}{art(1,"mug","aspect-square w-full rounded-xl")}{art(2,"kettle","aspect-square w-full rounded-xl")}</>}
+          </div>
+        </div>
+      ) : beauty ? (
+        <div {...box("hero", "px-5 py-10 text-center @lg:px-12 @lg:py-16")}>
+          <div className="mx-auto mb-4 grid size-10 place-items-center rounded-full bg-pink-100 text-pink-700"><Sparkles size={18}/></div>
+          <p className="mx-auto max-w-2xl text-3xl font-medium leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p>
+          <p className="mx-auto mt-4 max-w-lg text-sm leading-6 opacity-70">{site.heroText}</p>
+          <span className="mt-5 inline-flex rounded-full px-6 py-3 text-xs font-bold text-white" style={{background:site.accent}}>{site.cta}</span>
+          <div className="mx-auto mt-8 grid max-w-xl grid-cols-3 gap-2">{site.heroImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={site.heroImage} alt="" className="col-span-3 aspect-[16/7] w-full rounded-2xl object-cover"/> : <>{art(0,"mug","aspect-[4/5] w-full rounded-xl")}{art(1,"fan","aspect-[4/5] w-full rounded-xl")}{art(2,"basket","aspect-[4/5] w-full rounded-xl")}</>}</div>
+        </div>
+      ) : furniture ? (
+        <div {...box("hero", "px-5 pb-9 pt-10 @lg:px-10")}>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[.25em] opacity-55">Designed around your life</p>
+          <div className="grid gap-5 @lg:grid-cols-[1fr_1.2fr] @lg:items-end">
+            <div><p className="text-3xl font-medium leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p><p className="mt-4 max-w-sm text-sm leading-6 opacity-70">{site.heroText}</p><span className="mt-5 inline-flex border-b-2 pb-1 text-xs font-bold" style={{borderColor:site.accent}}>{site.cta}</span></div>
+            {site.heroImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={site.heroImage} alt="" className="aspect-[5/3] w-full rounded-sm object-cover"/> : <div className="grid grid-cols-[1.4fr_.8fr] gap-2">{art(0,"basket","aspect-[5/4] w-full")}{art(1,"fan","mt-7 aspect-[5/4] w-full")}</div>}
+          </div>
+        </div>
+      ) : professional ? (
+        <div {...box("hero", "bg-[#14205c] px-5 py-10 text-white @lg:px-10 @lg:py-14")}>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[.22em] text-amber-300">Professional support you can rely on</p>
+          <p className="max-w-2xl text-3xl font-bold leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p>
+          <p className="mt-4 max-w-lg text-sm leading-6 text-white/75">{site.heroText}</p>
+          <span className="mt-6 inline-flex items-center gap-2 rounded-md bg-white px-5 py-3 text-xs font-bold text-[#14205c]">{site.cta}<ArrowUpRight size={14}/></span>
+        </div>
+      ) : logistics ? (
+        <div {...box("hero", "grid gap-5 border-b-4 border-orange-600 px-5 py-8 @lg:grid-cols-[1.2fr_.8fr] @lg:items-center")}>
+          <div><p className="mb-3 text-[10px] font-bold uppercase tracking-[.22em] text-orange-700">Pickup · Delivery · Tracking</p><p className="text-3xl font-extrabold leading-tight @lg:text-5xl" style={head}>{site.heroTitle}</p><p className="mt-3 max-w-md text-sm leading-6 opacity-70">{site.heroText}</p><span className="mt-5 inline-flex items-center gap-2 rounded-md px-5 py-3 text-xs font-bold text-white" style={{background:site.accent}}>{site.cta}<ArrowUpRight size={14}/></span></div>
+          <div className="rounded-2xl p-5 text-white" style={{background:site.accent}}><Truck size={30}/><p className="mt-5 text-lg font-bold">On the move</p><div className="mt-4 space-y-3 text-xs text-white/80"><p className="border-l border-white/50 pl-3">Pickup confirmed</p><p className="border-l border-white/50 pl-3">In transit</p><p className="border-l border-white/50 pl-3">Delivered safely</p></div></div>
+        </div>
+      ) : (
+        <div {...box("hero", cx("grid items-center gap-6 px-5 py-8 @lg:py-12", centered ? "justify-items-center text-center" : "@lg:grid-cols-2"))}>
+          <div><p className="text-2xl font-bold leading-tight @lg:text-4xl" style={head}>{site.heroTitle}</p><p className={cx("mt-3 max-w-md text-sm opacity-75", centered && "mx-auto")}>{site.heroText}</p><span className="mt-5 inline-block rounded-md px-4 py-2 text-xs font-bold text-white" style={{ background: site.accent }}>{site.cta}</span></div>
+          {site.heroImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={site.heroImage} alt="" className="aspect-[4/3] w-full max-w-md rounded-xl object-cover"/> : <div className="grid w-full max-w-md grid-cols-5 gap-2 rounded-xl p-3" style={{ background: site.accent }}>{art(0,"basket","col-span-3 row-span-2 aspect-[3/4] size-full rounded-lg")}{art(1,"pot","col-span-2 aspect-square size-full rounded-lg")}{art(2,"mug","col-span-2 aspect-square size-full rounded-lg")}</div>}
+        </div>
+      )}
+
       {site.sections.products && (
-        <div {...box("products", "px-5 py-7")}>
-          <p className="mb-4 text-lg font-bold" style={head}>Our products</p>
-          {goods.length ? (
-            <div className={cx("grid grid-cols-2 gap-3", site.columns === 3 && "@lg:grid-cols-3")}>
-              {goods.map((p) => (
-                <div key={p.id}>
-                  <ProductArt art={p.art} image={p.image} className="aspect-square w-full rounded-lg" />
-                  <p className="mt-2 truncate text-xs font-semibold">{p.name}</p>
-                  <p className="text-xs"><b style={{ color: site.accent }}>{naira(p.discount || p.price)}</b>{!!p.discount && <s className="ml-1.5 opacity-50">{naira(p.price)}</s>}</p>
-                </div>
-              ))}
-            </div>
-          ) : <p className="text-xs opacity-60">Products you add will appear here.</p>}
+        <div {...box("products", cx("px-5 py-7", food && "bg-[#fff4e8]", beauty && "bg-[#fbedf2]", furniture && "bg-[#eee6da]"))}>
+          <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] opacity-50">{food ? "The menu" : beauty ? "Feel your best" : fashion ? "Curated for you" : furniture ? "The collection" : "Explore"}</p><p className="mt-1 text-lg font-bold" style={head}>{productTitle}</p></div><span className="text-[10px] font-semibold opacity-55">View all ↗</span></div>
+          {goods.length ? <div className={cx("grid grid-cols-2 gap-3", site.columns === 3 && "@lg:grid-cols-3")}>{goods.map((p) => <div key={p.id} className={cx((fashion || furniture) && "bg-white/60 p-2", food && "rounded-xl bg-white p-2")}><ProductArt art={p.art} image={p.image} className={cx("aspect-square w-full", food || beauty ? "rounded-xl" : "rounded-sm")}/><p className="mt-2 truncate text-xs font-semibold">{p.name}</p><p className="text-xs"><b style={{ color: site.accent }}>{naira(p.discount || p.price)}</b>{!!p.discount && <s className="ml-1.5 opacity-50">{naira(p.price)}</s>}</p></div>)}</div> : <p className="text-xs opacity-60">Products you add will appear here.</p>}
         </div>
       )}
-      {site.sections.services && services.length > 0 && (
+      {site.sections.services && (services.length > 0 || beauty || professional || logistics) && (
         <div {...box("services", "px-5 py-7")}>
-          <p className="mb-3 text-lg font-bold" style={head}>Services</p>
-          {services.map((s) => <div key={s.id} className="flex justify-between gap-3 border-t border-black/10 py-2.5 text-xs"><span>{s.name}</span><b>{naira(s.price)}</b></div>)}
+          <p className="mb-3 text-lg font-bold" style={head}>{beauty ? "Our treatments" : professional ? "Our services" : logistics ? "Delivery services" : "Services"}</p>
+          {services.length ? services.map((s) => <div key={s.id} className="flex justify-between gap-3 border-t border-black/10 py-2.5 text-xs"><span>{s.name}</span><b>{naira(s.price)}</b></div>) : <div className="grid gap-2 @lg:grid-cols-3">{(beauty ? ["Consultation", "Signature service", "Aftercare"] : logistics ? ["Same-day delivery", "Interstate delivery", "Business dispatch"] : ["Consultation", "Project support", "Ongoing assistance"]).map((s) => <div key={s} className="rounded-lg border border-black/10 p-3 text-xs font-semibold">{s}</div>)}</div>}
         </div>
       )}
-      {site.sections.about && <div {...box("about", "px-5 py-7")}><p className="mb-2 text-lg font-bold" style={head}>About us</p><p className="max-w-lg text-sm opacity-75">{site.about}</p></div>}
-      <div {...box("contact", "grid gap-2 px-5 py-7 text-xs")}>
-        <p className="mb-1 text-lg font-bold" style={head}>Visit or call us</p>
-        {site.sections.location && <p className="flex items-center gap-2"><MapPin size={14} />{site.address}</p>}
-        <p className="flex items-center gap-2"><Phone size={14} />{site.phone}</p>
-        <p className="opacity-70">{site.email}</p>
-        {site.sections.whatsapp && <span className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#1da851] px-4 py-2 font-bold text-white"><MessageCircle size={14} />Chat on WhatsApp</span>}
+      {site.sections.about && <div {...box("about", "px-5 py-7")}><p className="mb-2 text-lg font-bold" style={head}>{fashion ? "Our point of view" : food ? "A little about us" : "About us"}</p><p className="max-w-lg text-sm leading-6 opacity-75">{site.about}</p></div>}
+      <div {...box("contact", cx("grid gap-2 px-5 py-7 text-xs", food && "bg-[#25150f] text-white", professional && "bg-[#f0f3fb]"))}>
+        <p className="mb-1 text-lg font-bold" style={head}>{food ? "Come hungry" : beauty ? "Book an appointment" : logistics ? "Send or track a delivery" : "Visit or get in touch"}</p>
+        {site.sections.location && <p className="flex items-center gap-2"><MapPin size={14}/>{site.address}</p>}
+        <p className="flex items-center gap-2"><Phone size={14}/>{site.phone}</p><p className="opacity-70">{site.email}</p>
+        {site.sections.whatsapp && <span className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-[#1da851] px-4 py-2 font-bold text-white"><MessageCircle size={14}/>Chat on WhatsApp</span>}
       </div>
       <div {...box("footer", "px-5 py-4 text-[11px] text-white")} style={{ background: site.accent }}>{site.footer}</div>
     </div>
