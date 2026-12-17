@@ -56,7 +56,7 @@ export function DownloadAppAction({ onDone }: { onDone?: () => void }) {
       <button type="button" onClick={install} disabled={installed}
         className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm hover:bg-subtle disabled:cursor-default disabled:opacity-60">
         {installed ? <Smartphone size={16} /> : <Download size={16} />}
-        {installed ? "App installed" : "Download app"}
+        {installed ? "App installed" : "Download OjaDesk"}
       </button>
       {help && (
         <div className="mx-2 mb-2 rounded-lg border border-line bg-subtle p-3 text-xs text-muted" role="status">
