@@ -1,6 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2448dc"/>
-  <path d="M112 214l35-80h218l35 80c0 54-76 72-102 8-20 57-96 57-116 0-26 64-102 46-102-8z" fill="#fff"/>
-  <path d="M145 293v96h222v-96" fill="none" stroke="#fff" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="215" y="304" width="82" height="85" rx="16" fill="#f2a93b"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3158f5"/>
+      <stop offset="1" stop-color="#172fa9"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dce5ff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd477"/>
+      <stop offset="1" stop-color="#f2a93b"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#07154f" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="414" cy="100" r="104" fill="#fff" opacity=".055"/>
+  <circle cx="90" cy="425" r="135" fill="#071b82" opacity=".18"/>
+  <g filter="url(#shadow)">
+    <path d="M157 203h198l24 202c2 18-12 33-30 33H163c-18 0-32-15-30-33l24-202z" fill="url(#bag)"/>
+    <path d="M197 215v-32c0-36 26-64 59-64s59 28 59 64v32" fill="none" stroke="#fff" stroke-width="25" stroke-linecap="round"/>
+    <path d="M207 294c22-32 54-48 95-48 30 0 55 8 75 25" fill="none" stroke="#2448dc" stroke-width="22" stroke-linecap="round"/>
+    <path d="M209 333c23 29 53 43 90 43 27 0 50-7 69-21" fill="none" stroke="#2448dc" stroke-width="22" stroke-linecap="round"/>
+    <path d="M342 270c18 9 32 23 43 42" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M384 275l9 39-37-12" fill="none" stroke="url(#gold)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M392 139l9-20 9 20 20 9-20 9-9 20-9-20-20-9 20-9z" fill="url(#gold)"/>
 </svg>
