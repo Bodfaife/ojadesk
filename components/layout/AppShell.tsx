@@ -18,7 +18,7 @@ const groups: NavGroup[] = [
   { label: "Account", items: [["/dashboard/billing", "Billing & Plan", CreditCard], ["/dashboard/settings", "Settings", Settings]] },
 ];
 
-export function Nav({ groups, root, collapsed, badges = {}, onGo }: { groups: NavGroup[]; root: string; collapsed?: boolean; badges?: Record<string, number>; onGo?: () => void }) {
+export function Nav({ groups, root, collapsed, badges = {}, onGo, showDownloadApp = false }: { groups: NavGroup[]; root: string; collapsed?: boolean; badges?: Record<string, number>; onGo?: () => void; showDownloadApp?: boolean }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-3">
@@ -36,6 +36,11 @@ export function Nav({ groups, root, collapsed, badges = {}, onGo }: { groups: Na
               </Link>
             );
           })}
+          {showDownloadApp && g.label === "Account" && (
+            <div className="ml-2 border-l border-line pl-2">
+              <DownloadAppAction onDone={onGo} />
+            </div>
+          )}
         </div>
       ))}
     </nav>
@@ -81,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <motion.div className="fixed inset-0 z-[60] bg-black/45 md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)}>
             <motion.div className="flex h-full w-[82%] max-w-xs flex-col bg-surface" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "tween", duration: 0.22 }} onClick={(e) => e.stopPropagation()}>
               <div className="flex h-16 items-center justify-between border-b border-line px-4"><Logo href="/dashboard" /><button type="button" className="btn btn-ghost btn-icon" aria-label="Close menu" onClick={() => setDrawer(false)}><X size={20} /></button></div>
-              <Nav groups={groups} root="/dashboard" badges={badges} onGo={() => setDrawer(false)} />
+              <Nav groups={groups} root="/dashboard" badges={badges} onGo={() => setDrawer(false)} showDownloadApp />
             </motion.div>
           </motion.div>
         )}
@@ -107,7 +112,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               {(close) => (<>
                 <div className="border-b border-line px-3 py-2"><p className="text-sm font-semibold">{account.business}</p><p className="truncate text-xs text-muted">{account.email}</p></div>
                 <Link href="/dashboard/settings" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><Settings size={16} />Settings</Link>
-                <DownloadAppAction onDone={close} />
                 <Link href="/dashboard/billing" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><CreditCard size={16} />Billing &amp; Plan</Link>
                 {isOwner && <Link href="/admin" onClick={close} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"><ShieldCheck size={16} />CEO Dashboard</Link>}
                 <button type="button" onClick={async () => { close(); await signOut(); window.location.assign("/login"); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><LogOut size={16} />Log out</button>
