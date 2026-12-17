@@ -4,6 +4,8 @@ import { supabaseFetch } from "@/lib/server-auth";
 const allowed = new Set(["businesses", "products", "customers", "billing_subscriptions", "billing_payments"]);
 async function handle(req: NextRequest, table: string, method: string) {
   if (!allowed.has(table)) return NextResponse.json({ message: "Resource not available." }, { status: 404 });
+  if (method !== "GET" && req.headers.get("origin") !== new URL(req.url).origin)
+    return NextResponse.json({ message: "Invalid request origin." }, { status: 403 });
   if (method !== "GET" && method !== "POST" && method !== "PATCH" && method !== "DELETE") return NextResponse.json({ message: "Method not allowed." }, { status: 405 });
   const query = req.nextUrl.search;
   const headers: Record<string, string> = { Prefer: req.headers.get("prefer") ?? "return=representation" };
