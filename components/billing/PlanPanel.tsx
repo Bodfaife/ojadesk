@@ -6,7 +6,7 @@ import { naira, PLANS } from "@/lib/utils";
 import { Badge, Button, Card } from "@/components/ui";
 
 type RenewalMode = "manual" | "auto";
-type BillingRecord = { status: string; renewal_mode: RenewalMode; current_period_end: string | null; paystack_subscription_code?: string | null };
+type BillingRecord = { status: string; plan?: string; renewal_mode: RenewalMode; current_period_end: string | null; paystack_subscription_code?: string | null };
 
 export function PlanPanel() {
   const { products, customers, toast } = useStore();
@@ -19,7 +19,7 @@ export function PlanPanel() {
 
   const loadBilling = useCallback(async () => {
     const [subRes, payRes] = await Promise.all([
-      fetch("/api/data/billing_subscriptions?select=status,renewal_mode,current_period_end,paystack_subscription_code&limit=1", { cache: "no-store" }),
+      fetch("/api/data/billing_subscriptions?select=status,plan,renewal_mode,current_period_end,paystack_subscription_code&limit=1", { cache: "no-store" }),
       fetch("/api/data/billing_payments?select=reference,status,amount_kobo,created_at&order=created_at.desc&limit=5", { cache: "no-store" }),
     ]);
     if (subRes.ok) {
@@ -71,6 +71,8 @@ export function PlanPanel() {
     } catch (error) { toast(error instanceof Error ? error.message : "Could not manage subscription."); }
   };
 
+  const hasActiveSubscription = subscription?.status === "active" && (!subscription.current_period_end || new Date(subscription.current_period_end).getTime() > Date.now());
+
   const usage: [string, number, number][] = [
     ["Products and services", products.length, plan.products],
     ["Customers saved", customers.length, 200],
@@ -102,8 +104,8 @@ export function PlanPanel() {
       <Button className="mt-4 w-full" onClick={startPayment} disabled={loading}>
         <CreditCard size={16} />{loading ? "Connecting to Paystack…" : "Continue to secure payment"}
       </Button>
+      {hasActiveSubscription && <p className="mt-2 text-center text-xs text-muted">Your {subscription?.plan === "premium" ? "Premium" : "Starter"} subscription is already active. You cannot pay for the same plan again while it is active.</p>}
       {subscription?.renewal_mode === "auto" && subscription.status === "active" && subscription.paystack_subscription_code && <Button variant="secondary" className="mt-3 w-full" onClick={manageSubscription}>Manage or cancel automatic renewal</Button>}
-      <p className="mt-2 text-center text-[11px] text-muted">Paystack Test Mode is currently enabled. No real money will be collected.</p>
     </Card>
 
     <Card title="Included with your plan"><ul className="grid gap-2 text-sm">{plan.features.map(f => <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-primary" />{f}</li>)}</ul></Card>
