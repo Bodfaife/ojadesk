@@ -1,20 +1,44 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { Button, DemoNote, Input } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
+import { signIn } from "@/lib/supabase";
+import { adminRequest } from "@/lib/admin";
 
 export default function AdminLogin() {
   const router = useRouter();
-  const [code, setCode] = useState("");
+  const [email, setEmail] = useState("faithbode9@gmail.com");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      await signIn(email.trim(), password);
+      await adminRequest("authorize");
+      router.replace("/admin");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not sign in.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="grid min-h-dvh place-items-center p-5">
-      <form className="card grid w-full max-w-sm gap-4 p-7" onSubmit={(e) => { e.preventDefault(); if (code !== "demo-admin") return setError("That access code isn't right."); try { sessionStorage.setItem("hub-admin", "1"); } catch {} (window as unknown as { hubAdmin?: boolean }).hubAdmin = true; router.push("/admin"); }}>
-        <ShieldCheck size={28} className="text-primary" /><h1>Admin access</h1>
-        <Input label="Access code" type="password" value={code} error={error} onChange={(e) => { setCode(e.target.value); setError(""); }} />
-        <Button type="submit">Enter admin</Button>
-        <DemoNote>Demo code: demo-admin. This screen is not real security. Protect /admin on the server before launch (see README).</DemoNote>
+      <form className="card grid w-full max-w-sm gap-4 p-7" onSubmit={submit}>
+        <ShieldCheck size={30} className="text-primary" />
+        <div><h1 className="font-display text-2xl font-extrabold">OjaDesk owner access</h1><p className="mt-1 text-sm text-muted">Sign in with your authorised owner account.</p></div>
+        <Input label="Email address" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+        <Button type="submit" disabled={busy || !email.trim() || !password}>{busy ? "Checking access…" : "Sign in to command centre"}</Button>
+        <p className="text-xs text-muted">Access is restricted to accounts authorised by OjaDesk. A normal customer account cannot enter.</p>
       </form>
     </main>
   );
