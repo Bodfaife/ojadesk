@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
         // Email confirmation is completed only through the OTP or the explicit
         // cross-device sign-in route on the verification screen.
         clearSession(store);
-        const redirect = `${new URL(req.url).origin}/verify-email`;
+        const redirect = `${new URL(req.url).origin}/auth/confirmed`;
         result = await auth("signup?redirect_to=" + encodeURIComponent(redirect), {
           email: body.email, password: body.password,
           data: { full_name: body.fullName, phone: body.phone },
