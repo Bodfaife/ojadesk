@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
         });
         const confirmedAt = result.user?.email_confirmed_at ?? result.user?.confirmed_at;
         if (confirmedAt) {
-          return response({ error: "Email confirmation is currently disabled for OjaDesk. Please contact support before creating an account." }, 409);
+          return response({ error: "Email verification is disabled in OjaDesk authentication settings. Please enable Confirm email in Supabase under Authentication → Sign In / Providers, then try again. If this email was already registered, log in after enabling it." }, 409);
         }
         // Intentionally do not set a session here, even if Supabase returns one.
         result = { user: result.user ?? null, needsEmailVerification: true };
