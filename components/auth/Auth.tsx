@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, MailCheck } from "lucide-react";
@@ -14,7 +14,7 @@ export function AuthForm({mode}:{mode:Mode}){const router=useRouter();const {ref
 if(done)return <div className="grid gap-3 rounded-2xl border border-line p-6 text-center"><MailCheck className="mx-auto"/><h2>Check your email</h2><p className="text-sm text-muted">If an account exists for {v.email}, a password reset link has been sent.</p><Button href="/login">Back to log in</Button></div>;
 return <form onSubmit={submit} noValidate className="grid gap-4">{error&&<p role="alert" className="flex gap-2 rounded-lg bg-bad-soft p-3 text-sm text-bad"><AlertCircle size={18}/>{error}</p>}{mode==="signup"&&<Input label="Full name" value={v.name} onChange={change("name")}/ >}{mode!=="reset"&&<Input label="Email" type="email" value={v.email} onChange={change("email")}/ >}{mode==="signup"&&<Input label="Phone number" type="tel" value={v.phone} onChange={change("phone")}/ >}{mode!=="forgot"&&<Input label={mode==="reset"?"New password":"Password"} type="password" value={v.password} onChange={change("password")}/ >}{(mode==="signup"||mode==="reset")&&<Input label="Confirm password" type="password" value={v.confirm} onChange={change("confirm")}/ >}{mode==="login"&&<Link href="/forgot-password" className="justify-self-end text-sm font-semibold text-primary">Forgot password?</Link>}<Button type="submit" size="lg" loading={busy}>{({signup:"Create account",login:"Log in",forgot:"Send reset link",reset:"Update password"})[mode]}</Button><p className="text-center text-sm text-muted">{mode==="signup"?<>Have an account? <Link href="/login" className="font-semibold text-primary">Log in</Link></>:mode==="login"?<>New here? <Link href="/signup" className="font-semibold text-primary">Create an account</Link></>:<Link href="/login" className="font-semibold text-primary">Back to log in</Link>}</p></form>}
 export function Verify(){
-  const {refreshAuth}=useStore();
+  const {refreshAuth,authStatus,user}=useStore();
   const [code,setCode]=useState("");
   const [password,setPassword]=useState("");
   const [error,setError]=useState("");
@@ -24,7 +24,7 @@ export function Verify(){
   const [showAlternate,setShowAlternate]=useState(false);
   const router=useRouter();
   const email=typeof window!=="undefined"?sessionStorage.getItem("ojadesk-pending-email")??"":"";
-  async function verify(e:FormEvent){
+  useEffect(()=>{\n    if(authStatus==="authenticated"&&user?.email&&email&&email.toLowerCase()===user.email.toLowerCase()){\n      sessionStorage.removeItem("ojadesk-pending-email");\n      router.replace("/onboarding");\n    }\n  },[authStatus,user,email,router]);\n  if(authStatus==="authenticated"&&user?.email&&(!email||email.toLowerCase()!==user.email.toLowerCase())){\n    return <AuthFrame title="Account confirmed successfully" text="Your email address has been verified and your OjaDesk account is ready.">\n      <div className="grid justify-items-center gap-4 rounded-2xl border border-line p-6 text-center">\n        <div className="grid size-16 place-items-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 size={34}/></div>\n        <div><h2 className="font-semibold">Email verified!</h2><p className="mt-2 text-sm text-muted">You can now return to the phone where you started creating your account and continue with onboarding.</p></div>\n        <Button href="/">Return to OjaDesk</Button>\n      </div>\n    </AuthFrame>;\n  }\n  async function verify(e:FormEvent){
     e.preventDefault();setBusy(true);setError("");setNotice("");
     try{await verifyEmail(email,code);await refreshAuth();router.replace("/onboarding");}
     catch(e){setError(e instanceof Error?e.message:"Verification failed");}
