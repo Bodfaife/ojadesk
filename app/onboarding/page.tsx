@@ -37,7 +37,7 @@ export default function Onboarding() {
     try {
       await persistBusiness({ business_name: f.business.trim(), category: f.category, description: f.description, logo_url: f.logo || null, phone: f.phone, whatsapp: f.whatsapp, email: f.email, address: f.address, state: f.state, city: f.city, instagram: f.instagram, facebook: f.facebook, website: f.website, template: f.template, accent: f.accent, plan: "starter", site_settings: nextSite });
       toast("Your business is set up. Welcome to OjaDesk.");
-      router.replace("/dashboard");
+      router.replace("/dashboard/billing");
     } catch (e) { setErrors({ business: e instanceof Error ? e.message : "Could not save your business." }); }
     finally { setIsSaving(false); }
   }
