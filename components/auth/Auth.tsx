@@ -24,7 +24,22 @@ export function Verify(){
   const [showAlternate,setShowAlternate]=useState(false);
   const router=useRouter();
   const email=typeof window!=="undefined"?sessionStorage.getItem("ojadesk-pending-email")??"":"";
-  useEffect(()=>{\n    if(authStatus==="authenticated"&&user?.email&&email&&email.toLowerCase()===user.email.toLowerCase()){\n      sessionStorage.removeItem("ojadesk-pending-email");\n      router.replace("/onboarding");\n    }\n  },[authStatus,user,email,router]);\n  if(authStatus==="authenticated"&&user?.email&&(!email||email.toLowerCase()!==user.email.toLowerCase())){\n    return <AuthFrame title="Account confirmed successfully" text="Your email address has been verified and your OjaDesk account is ready.">\n      <div className="grid justify-items-center gap-4 rounded-2xl border border-line p-6 text-center">\n        <div className="grid size-16 place-items-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 size={34}/></div>\n        <div><h2 className="font-semibold">Email verified!</h2><p className="mt-2 text-sm text-muted">You can now return to the phone where you started creating your account and continue with onboarding.</p></div>\n        <Button href="/">Return to OjaDesk</Button>\n      </div>\n    </AuthFrame>;\n  }\n  async function verify(e:FormEvent){
+  useEffect(()=>{
+    if(authStatus==="authenticated"&&user?.email&&email&&email.toLowerCase()===user.email.toLowerCase()){
+      sessionStorage.removeItem("ojadesk-pending-email");
+      router.replace("/onboarding");
+    }
+  },[authStatus,user,email,router]);
+  if(authStatus==="authenticated"&&user?.email&&(!email||email.toLowerCase()!==user.email.toLowerCase())){
+    return <AuthFrame title="Account confirmed successfully" text="Your email address has been verified and your OjaDesk account is ready.">
+      <div className="grid justify-items-center gap-4 rounded-2xl border border-line p-6 text-center">
+        <div className="grid size-16 place-items-center rounded-full bg-emerald-50 text-emerald-600"><CheckCircle2 size={34}/></div>
+        <div><h2 className="font-semibold">Email verified!</h2><p className="mt-2 text-sm text-muted">You can now return to the phone where you started creating your account and continue with onboarding.</p></div>
+        <Button href="/">Return to OjaDesk</Button>
+      </div>
+    </AuthFrame>;
+  }
+  async function verify(e:FormEvent){
     e.preventDefault();setBusy(true);setError("");setNotice("");
     try{await verifyEmail(email,code);await refreshAuth();router.replace("/onboarding");}
     catch(e){setError(e instanceof Error?e.message:"Verification failed");}
