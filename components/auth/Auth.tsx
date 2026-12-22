@@ -21,6 +21,7 @@ export function Verify(){
   const [notice,setNotice]=useState("");
   const [busy,setBusy]=useState(false);
   const [checking,setChecking]=useState(false);
+  const [showAlternate,setShowAlternate]=useState(false);
   const router=useRouter();
   const email=typeof window!=="undefined"?sessionStorage.getItem("ojadesk-pending-email")??"":"";
   useEffect(()=>{if(authStatus==="authenticated")router.replace("/onboarding");},[authStatus,router]);
@@ -45,22 +46,31 @@ export function Verify(){
         :message);
     }finally{setChecking(false);}
   }
-  return <AuthFrame title="Verify your email" text={<>We sent a 6-digit code to <b>{email||"your email address"}</b>. You can enter the code here, or confirm your email from another device and then continue below.</>}>
-    <div className="grid gap-5">
-      <form onSubmit={verify} className="grid gap-3">
-        {error&&<p role="alert" className="text-sm text-bad">{error}</p>}
-        {notice&&<p role="status" className="text-sm text-muted">{notice}</p>}
-        <Input label="6-digit verification code" value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,"").slice(0,6))}/>
-        <Button type="submit" loading={busy} disabled={code.length!==6}>Verify email</Button>
-        <Button type="button" variant="ghost" onClick={async()=>{setError("");setNotice("");try{await resendCode(email);setNotice("A new verification code has been sent.");}catch(e){setError(e instanceof Error?e.message:"Could not resend code");}}}>Resend code</Button>
-      </form>
-      <div className="relative flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line"/><span>OR</span><span className="h-px flex-1 bg-line"/></div>
-      <section className="grid gap-3 rounded-2xl border border-line p-4">
-        <div><h2 className="font-semibold">Confirmed on another device?</h2><p className="mt-1 text-sm text-muted">Enter the password you used when creating your OjaDesk account. We’ll sign you in on this device once your email is confirmed.</p></div>
-        <Input label="Account password" type="password" value={password} onChange={e=>setPassword(e.target.value)}/>
-        <Button type="button" size="lg" loading={checking} disabled={!password||!email} onClick={continueAfterEmailConfirmation}>I've confirmed my email</Button>
-      </section>
-      <p className="text-center text-xs text-muted">You can safely close the email confirmation page on the other device after it says your email is confirmed.</p>
+  return <AuthFrame title="Verify your email" text={<>We sent a 6-digit code to <b>{email||"your email address"}</b>. Enter the code below to verify your account.</>}>
+    <div className="grid gap-4">
+      {!showAlternate ? <>
+        <form onSubmit={verify} className="grid gap-3">
+          {error&&<p role="alert" className="text-sm text-bad">{error}</p>}
+          {notice&&<p role="status" className="text-sm text-muted">{notice}</p>}
+          <Input label="6-digit verification code" value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,"").slice(0,6))}/>
+          <Button type="submit" loading={busy} disabled={code.length!==6}>Verify email</Button>
+          <Button type="button" variant="ghost" onClick={async()=>{setError("");setNotice("");try{await resendCode(email);setNotice("A new verification code has been sent.");}catch(e){setError(e instanceof Error?e.message:"Could not resend code");}}}>Resend code</Button>
+        </form>
+        <button type="button" onClick={()=>{setShowAlternate(true);setError("");setNotice("");}} className="text-center text-sm font-semibold text-primary hover:underline">
+          Confirm email on another device?
+        </button>
+      </> : <>
+        <div className="grid gap-3">
+          {error&&<p role="alert" className="text-sm text-bad">{error}</p>}
+          <div><h2 className="font-semibold">Confirm email on another device</h2><p className="mt-1 text-sm text-muted">After confirming your email from the other device, enter your OjaDesk account password below to continue here.</p></div>
+          <Input label="Account password" type="password" value={password} onChange={e=>setPassword(e.target.value)}/>
+          <Button type="button" size="lg" loading={checking} disabled={!password||!email} onClick={continueAfterEmailConfirmation}>I've confirmed my email</Button>
+          <button type="button" onClick={()=>{setShowAlternate(false);setError("");}} className="text-center text-sm font-semibold text-primary hover:underline">
+            Back to code verification
+          </button>
+        </div>
+        <p className="text-center text-xs text-muted">You can safely close the email confirmation page on the other device after it says your email is confirmed.</p>
+      </>}
     </div>
   </AuthFrame>;
 }
