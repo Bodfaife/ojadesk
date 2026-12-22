@@ -68,12 +68,21 @@ export async function POST(req: NextRequest) {
     let result: any;
     switch (body.action) {
       case "signup": {
+        // A new signup must never inherit or establish an authenticated app session.
+        // Email confirmation is completed only through the OTP or the explicit
+        // cross-device sign-in route on the verification screen.
+        clearSession(store);
         const redirect = `${new URL(req.url).origin}/verify-email`;
         result = await auth("signup?redirect_to=" + encodeURIComponent(redirect), {
           email: body.email, password: body.password,
           data: { full_name: body.fullName, phone: body.phone },
         });
-        if (result.access_token) await setSession(store, result);
+        const confirmedAt = result.user?.email_confirmed_at ?? result.user?.confirmed_at;
+        if (confirmedAt) {
+          return response({ error: "Email confirmation is currently disabled for OjaDesk. Please contact support before creating an account." }, 409);
+        }
+        // Intentionally do not set a session here, even if Supabase returns one.
+        result = { user: result.user ?? null, needsEmailVerification: true };
         break;
       }
       case "signin":
