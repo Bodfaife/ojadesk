@@ -1,5 +1,6 @@
 "use client";
-import { MapPin, MessageCircle, Phone, Clock3, Truck, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { MapPin, MessageCircle, Phone, Clock3, Truck, Sparkles, Plus } from "lucide-react";
 import type { Product, Site } from "@/types";
 import { cx, naira } from "@/lib/utils";
 import { ProductArt } from "@/components/ui/art";
@@ -7,7 +8,7 @@ import { fonts, templates } from "./templates";
 
 export type SectionId = "header" | "hero" | "products" | "services" | "about" | "contact" | "footer";
 /** Sector-aware public website preview. Each template has its own visual hierarchy, not just a colour swap. */
-export function SitePreview({ site, products, selected, onSelect }: { site: Site; products: Product[]; selected?: SectionId; onSelect?: (s: SectionId) => void }) {
+export function SitePreview({ site, products, selected, onSelect, slug }: { site: Site; products: Product[]; selected?: SectionId; onSelect?: (s: SectionId) => void; slug?: string }) {
   const template = templates.find((t) => t.id === site.template);
   const paper = template?.paper ?? "#fff";
   const head = { fontFamily: fonts[site.font] };
@@ -23,6 +24,7 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
   const logistics = site.template === "route";
   const centered = beauty || furniture || professional || site.layout === "centered";
   const productTitle = food ? "From our kitchen" : fashion ? "The latest edit" : beauty ? "Treatments & services" : furniture ? "Made for your space" : logistics ? "What we deliver" : professional ? "How we can help" : "Shop the collection";
+  const addToCart = (productId: string) => window.dispatchEvent(new CustomEvent("ojadesk:add-to-cart", { detail: { productId } }));
   const box = (id: SectionId, className: string) => ({
     className: cx(className, onSelect && "cursor-pointer -outline-offset-2 hover:outline-2 hover:outline-dashed hover:outline-blue-400", selected === id && "outline-2 outline-solid !outline-blue-600"),
     onClick: onSelect ? () => onSelect(id) : undefined,
@@ -102,7 +104,7 @@ export function SitePreview({ site, products, selected, onSelect }: { site: Site
       {site.sections.products && (
         <div {...box("products", cx("px-5 py-7", food && "bg-[#fff4e8]", beauty && "bg-[#fbedf2]", furniture && "bg-[#eee6da]"))}>
           <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] opacity-50">{food ? "The menu" : beauty ? "Feel your best" : fashion ? "Curated for you" : furniture ? "The collection" : "Explore"}</p><p className="mt-1 text-lg font-bold" style={head}>{productTitle}</p></div><span className="text-[10px] font-semibold opacity-55">View all</span></div>
-          {goods.length ? <div className={cx("grid grid-cols-2 gap-3", site.columns === 3 && "@lg:grid-cols-3")}>{goods.map((p) => <div key={p.id} className={cx((fashion || furniture) && "bg-white/60 p-2", food && "rounded-xl bg-white p-2")}><ProductArt art={p.art} image={p.image} className={cx("aspect-square w-full", food || beauty ? "rounded-xl" : "rounded-sm")}/><p className="mt-2 truncate text-xs font-semibold">{p.name}</p><p className="text-xs"><b style={{ color: site.accent }}>{naira(p.discount || p.price)}</b>{!!p.discount && <s className="ml-1.5 opacity-50">{naira(p.price)}</s>}</p></div>)}</div> : <p className="text-xs opacity-60">Products you add will appear here.</p>}
+          {goods.length ? <div className={cx("grid grid-cols-2 gap-3", site.columns === 3 && "@lg:grid-cols-3")}>{goods.map((p) => <article key={p.id} className={cx("min-w-0", (fashion || furniture) && "bg-white/60 p-2", food && "rounded-xl bg-white p-2")}><Link href={slug ? `/site/${slug}/product/${p.id}` : "#"} className="block"><ProductArt art={p.art} image={p.image} className={cx("aspect-square w-full", food || beauty ? "rounded-xl" : "rounded-sm")}/><p className="mt-2 truncate text-xs font-semibold">{p.name}</p><p className="text-xs"><b style={{ color: site.accent }}>{naira(p.discount || p.price)}</b>{!!p.discount && <s className="ml-1.5 opacity-50">{naira(p.price)}</s>}</p></Link><button type="button" onClick={() => addToCart(p.id)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-semibold text-white" style={{background:site.accent}}><Plus size={14}/>Add to cart</button></article>)}</div> : <p className="text-xs opacity-60">Products you add will appear here.</p>}
         </div>
       )}
       {site.sections.services && (services.length > 0 || beauty || professional || logistics) && (
