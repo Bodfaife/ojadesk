@@ -40,6 +40,8 @@ export default function PaymentSettings(){
   return()=>{active=false};
  },[businessId]);
 
+ useEffect(()=>{void loadBanks();},[]);
+
  async function openForm(){
   setEditing(true);
   if(!banks.length)await loadBanks();
