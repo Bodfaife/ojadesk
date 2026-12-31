@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseFetch } from "@/lib/server-auth";
 
-const allowed = new Set(["businesses", "products", "customers", "billing_subscriptions", "billing_payments"]);
+const allowed = new Set(["businesses", "products", "customers", "billing_subscriptions", "billing_payments", "orders", "order_items", "business_payment_accounts"]);
 
 async function handle(req: NextRequest, table: string, method: string) {
   if (!allowed.has(table)) return NextResponse.json({ message: "Resource not available." }, { status: 404 });
