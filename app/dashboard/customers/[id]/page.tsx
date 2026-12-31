@@ -15,7 +15,6 @@ export default function Profile() {
   const [purchasesLoading, setPurchasesLoading] = useState(true);
   const [note, setNote] = useState("");
   const c = customers.find((x) => x.id === id);
-  if (!c) return <EmptyState icon={UserX} title="Customer not found" text="They may have been removed." action={<Button href="/dashboard/customers">Back to customers</Button>} />;
   const patch = (p: Partial<Customer>) => updateCustomer(id, p).catch(e => toast(e instanceof Error ? e.message : "Could not update customer"));
   useEffect(() => {
     let active = true;
@@ -28,6 +27,7 @@ export default function Profile() {
       .finally(() => { if (active) setPurchasesLoading(false); });
     return () => { active = false; };
   }, [businessId, c?.id, c?.email, c?.phone]);
+  if (!c) return <EmptyState icon={UserX} title="Customer not found" text="They may have been removed." action={<Button href="/dashboard/customers">Back to customers</Button>} />;
   return (
     <>
       <PageHeader title={c.name} text={`From ${c.source}. Last interaction ${c.last}.`}>
