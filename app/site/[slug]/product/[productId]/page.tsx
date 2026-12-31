@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Star } from "lucide-react";
+import { ProductAddToCart } from "@/components/website-builder/ProductAddToCart";
 import { naira } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -20,11 +21,9 @@ async function publicQuery(path: string) {
 export default async function PublicProductPage({ params }: { params: Promise<{ slug: string; productId: string }> }) {
   const { slug, productId } = await params;
   if (!SUPABASE_URL || !SUPABASE_KEY) notFound();
-  const businesses = await publicQuery(`businesses?slug=eq.${encodeURIComponent(slug)}&select=id,business_name,site_settings&limit=1`);
-  const business = businesses?.[0];
-  if (!business || business.site_settings?.status !== "published") notFound();
-  const rows = await publicQuery(`products?id=eq.${encodeURIComponent(productId)}&business_id=eq.${business.id}&select=*&limit=1`);
+  const rows = await publicQuery(`products?id=eq.${encodeURIComponent(productId)}&select=*,businesses!inner(id,business_name,slug,site_settings)&businesses.slug=eq.${encodeURIComponent(slug)}&limit=1`);
   const product = rows?.[0];
+  const business = product?.businesses;
   if (!product || product.kind !== "product") notFound();
   const reviews = Array.isArray(product.reviews) ? product.reviews : [];
   const price = Number(product.discount ?? product.price);
@@ -36,6 +35,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
         <div className="overflow-hidden rounded-2xl bg-gray-100">
           {product.image ? <img src={product.image} alt={product.name} className="aspect-square w-full object-cover"/> : <div className="grid aspect-square place-items-center text-sm text-gray-400">Product image coming soon</div>}
         </div>
+        <div className="mt-3"><ProductAddToCart productId={product.id} disabled={product.stock === "out"} /></div>
         <div className="py-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{product.category ?? "Product"}</p>
           <h1 className="mt-2 text-3xl font-bold">{product.name}</h1>
@@ -43,7 +43,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
           {product.discount != null && <p className="mt-1 text-sm text-gray-500 line-through">{naira(Number(product.price))}</p>}
           <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-gray-600">{product.description || "Contact the business for more information about this product."}</p>
           <p className="mt-5 text-xs text-gray-500">{product.stock === "out" ? "Currently unavailable" : product.stock === "low" ? "Limited stock" : "Available"}</p>
-          <Link href={`/site/${slug}`} className="mt-6 inline-flex rounded-lg bg-black px-5 py-3 text-sm font-semibold text-white">Back to shop</Link>
+          <Link href={`/site/${slug}`} className="mt-6 inline-flex rounded-lg border border-gray-300 px-5 py-3 text-sm font-semibold">Back to shop</Link>
         </div>
       </div>
       <section className="mt-12 border-t border-gray-200 pt-7">
