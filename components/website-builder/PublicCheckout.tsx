@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ShoppingBag, Plus, Minus, X, LoaderCircle } from "lucide-react";
+import { Plus, Minus, X, LoaderCircle } from "lucide-react";
 import { naira } from "@/lib/utils";
 import type { Product } from "@/types";
 
