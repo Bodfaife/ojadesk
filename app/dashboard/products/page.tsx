@@ -6,6 +6,7 @@ import { cx, naira, PLANS, uid, query } from "@/lib/utils";
 import type { Product } from "@/types";
 import { Badge, Button, EmptyState, FileButton, Input, Modal, PageHeader, SearchBox, Select, Textarea } from "@/components/ui";
 import { artKeys, ProductArt } from "@/components/ui/art";
+import { Info } from "lucide-react";
 
 const stock = { in: ["ok", "In stock"], low: ["warn", "Low stock"], out: ["bad", "Out of stock"] } as const;
 const blank = { name: "", description: "", price: "", discount: "", category: "", stock: "in", kind: "product", image: "" };
@@ -65,6 +66,7 @@ export default function Products() {
         )}
       <Modal open={!!editing} onClose={() => setEditing(null)} title={editing === "new" ? "Add product or service" : "Edit item"}>
         <form onSubmit={save} noValidate className="grid gap-4">
+          {f.kind === "product" && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950"><p className="flex items-center gap-2 font-semibold"><Info size={15}/>12% OjaDesk commission per successful product sale</p><p className="mt-1">You receive 88% of the listed price before any applicable Paystack processing fees. Price your product to cover costs and desired profit after this deduction.</p><p className="mt-2 font-semibold">Example: To receive ₦10,000 after commission, list at about ₦11,364 (before processing fees).</p></div> }
           <Select label="Type" value={f.kind} onChange={up("kind")} options={[["product", "Physical product"], ["service", "Service"]]} />
           <Input label="Name" value={f.name} error={errors.name} onChange={(e) => up("name")(e.target.value)} />
           <Textarea label="Description" value={f.description} onChange={up("description")} />

@@ -5,14 +5,13 @@ import { motion } from "framer-motion";
 import { Check, Eye } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { BRAND } from "@/lib/brand";
-import { cx, naira, PLANS, slug } from "@/lib/utils";
-import type { PlanId } from "@/types";
+import { cx, slug } from "@/lib/utils";
 import { Button, FileButton, Input, Modal, Select, Textarea } from "@/components/ui";
 import { Logo } from "@/components/layout/Logo";
 import { templates, type Template } from "@/components/website-builder/templates";
 import { SitePreview } from "@/components/website-builder/SitePreview";
 
-const steps = ["Business", "Contact", "Online", "Website", "Plan"];
+const steps = ["Business", "Contact", "Online", "Website"];
 export default function Onboarding() {
   const { account, site, products, persistBusiness, toast } = useStore();
   const router = useRouter();
@@ -20,7 +19,7 @@ export default function Onboarding() {
   const [preview, setPreview] = useState<Template | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [f, setF] = useState({ business: "", category: "General retail", description: "", logo: "", phone: account.phone, whatsapp: "", email: account.email, address: "", state: "Lagos", city: "", instagram: "", facebook: "", website: "", template: "market", accent: "#1F6F54", plan: "starter" as PlanId });
+  const [f, setF] = useState({ business: "", category: "General retail", description: "", logo: "", phone: account.phone, whatsapp: "", email: account.email, address: "", state: "Lagos", city: "", instagram: "", facebook: "", website: "", template: "market", accent: "#1F6F54" });
   const up = (k: keyof typeof f) => (v: string) => { setF((s) => ({ ...s, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); };
   const text = (k: keyof typeof f, label: string, placeholder = "", type = "text") => <Input label={label} type={type} placeholder={placeholder} value={f[k]} error={errors[k]} onChange={(e) => up(k)(e.target.value)} />;
   const siteFor = (t: Template) => ({ ...site, template: t.id, accent: f.template === t.id ? f.accent : t.accent, font: t.font, layout: t.layout, name: f.business || "Your business", logo: f.logo, heroTitle: t.title, heroText: f.description || t.text, phone: f.phone, email: f.email, address: f.address || "Your address" });
@@ -30,27 +29,27 @@ export default function Onboarding() {
     const bad = Object.fromEntries(need.filter((k) => !f[k].trim()).map((k) => [k, "This is needed to set up your business."]));
     setErrors(bad);
     if (Object.keys(bad).length) return;
-    if (step < 4) { setStep(step + 1); window.scrollTo(0, 0); return; }
+    if (step < 3) { setStep(step + 1); window.scrollTo(0, 0); return; }
     const t = templates.find((x) => x.id === f.template)!;
     const nextSite = { ...siteFor(t), whatsapp: f.whatsapp, about: f.description, footer: `© ${f.business}`, status: "draft" as const };
     setIsSaving(true);
     try {
       await persistBusiness({ business_name: f.business.trim(), category: f.category, description: f.description, logo_url: f.logo || null, phone: f.phone, whatsapp: f.whatsapp, email: f.email, address: f.address, state: f.state, city: f.city, instagram: f.instagram, facebook: f.facebook, website: f.website, template: f.template, accent: f.accent, plan: "starter", site_settings: nextSite });
       toast("Your business is set up. Welcome to OjaDesk.");
-      router.replace("/dashboard/billing");
+      router.replace("/dashboard");
     } catch (e) { setErrors({ business: e instanceof Error ? e.message : "Could not save your business." }); }
     finally { setIsSaving(false); }
   }
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-line bg-surface"><div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5"><Logo /><span className="text-xs text-muted">₦3,000 / month</span></div></header>
+      <header className="border-b border-line bg-surface"><div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5"><Logo /><span className="text-xs text-muted">Free workspace</span></div></header>
       <main className="mx-auto max-w-3xl px-5 py-8">
-        <ol className="grid grid-cols-5 gap-2" aria-label="Progress">
+        <ol className="grid grid-cols-4 gap-2" aria-label="Progress">
           {steps.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined}><div className={cx("h-1.5 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-line")} /><span className={cx("mt-1.5 block text-xs font-medium", i === step ? "text-ink" : "text-muted")}>{s}</span></li>)}
         </ol>
         <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="card mt-6 p-5 sm:p-8">
-          <p className="text-sm text-muted">Step {step + 1} of 5</p>
-          <h1 className="mb-6 mt-1">{["Tell us about your business", "How can customers reach you?", "Where are you online now?", "Choose how your website looks", "Pick a plan"][step]}</h1>
+          <p className="text-sm text-muted">Step {step + 1} of 4</p>
+          <h1 className="mb-6 mt-1">{["Tell us about your business", "How can customers reach you?", "Where are you online now?", "Choose how your website looks"][step]}</h1>
           {step === 0 && <div className="grid gap-4">
             {text("business", "Business name", "Mama Tee Kitchen")}
             <Select label="Category" value={f.category} onChange={up("category")} options={["General retail", "Fashion and boutique", "Restaurant or food", "Supermarket", "Beauty and salon", "Furniture", "Logistics", "Pharmacy", "Freelance or professional services", "Instagram and WhatsApp vendor", "Other"]} />
@@ -80,10 +79,9 @@ export default function Onboarding() {
             <div className="flex flex-wrap gap-2">{["#1F6F54", "#1E3A8A", "#A63D1F", "#9D3C6B", "#7A4B25", "#C2410C", "#1C1917"].map((c) => <button type="button" key={c} aria-label={`Colour ${c}`} aria-pressed={f.accent === c} onClick={() => up("accent")(c)} className={cx("size-9 rounded-full border-2 border-surface", f.accent === c && "ring-2 ring-primary")} style={{ background: c }} />)}</div>
             <p className="mt-4 text-sm text-muted">Your address will be <b className="text-ink">{BRAND.domain}/{slug(f.business)}</b></p>
           </>}
-          {step === 4 && <div className="card border-2 border-primary p-5"><b className="text-lg">OjaDesk</b><span className="mt-2 block font-display text-3xl font-extrabold">₦3,000<span className="text-sm font-medium text-muted"> / month</span></span><p className="mt-3 text-sm text-muted">Everything you need to establish your business online and manage your products and customers.</p><ul className="mt-4 grid gap-2 text-sm text-muted">{["Business website on a free subdomain","Products and services catalogue","Customer records and follow-up reminders","Graphics Studio","Basic business overview"].map(x=><li key={x} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-primary"/>{x}</li>)}</ul><p className="mt-4 text-xs text-muted">Social inbox, connected social messaging and chats are not included in this release.</p></div>}
           <div className="mt-8 flex justify-between gap-3">
             <Button variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</Button>
-            <Button onClick={next} loading={isSaving}>{step === 4 ? "Finish setup" : "Continue"}</Button>
+            <Button onClick={next} loading={isSaving}>{step === 3 ? "Finish setup" : "Continue"}</Button>
           </div>
         </motion.div>
       </main>

@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, CreditCard, Globe, Home, LogOut, Megaphone, Menu, Moon, Package, Palette, PanelLeft, Settings, ShieldCheck, Sun, Users, X, type LucideIcon } from "lucide-react";
+import { Bell, ChevronDown, CreditCard, Globe, Home, LogOut, Megaphone, Menu, Moon, Package, Palette, PanelLeft, Settings, ShoppingCart, Landmark, ShieldCheck, Sun, Users, X, type LucideIcon } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cx, naira, PLANS } from "@/lib/utils";
 import { Avatar, Dropdown } from "@/components/ui";
@@ -13,9 +13,9 @@ import { adminRequest } from "@/lib/admin";
 
 export type NavGroup = { label: string; items: [string, string, LucideIcon][] };
 const groups: NavGroup[] = [
-  { label: "Workspace", items: [["/dashboard", "Overview", Home], ["/dashboard/website", "My Website", Globe], ["/dashboard/products", "Products & Services", Package], ["/dashboard/graphics", "Graphics Studio", Palette], ["/dashboard/customers", "Customers", Users]] },
+  { label: "Workspace", items: [["/dashboard", "Overview", Home], ["/dashboard/website", "My Website", Globe], ["/dashboard/products", "Products & Services", Package], ["/dashboard/graphics", "Graphics Studio", Palette], ["/dashboard/customers", "Customers", Users], ["/dashboard/orders", "Orders & Sales", ShoppingCart], ["/dashboard/payments", "Payment & Settlement", Landmark]] },
   { label: "Grow your business", items: [["/dashboard/marketing", "Marketing", Megaphone]] },
-  { label: "Account", items: [["/dashboard/billing", "Billing & Plan", CreditCard], ["/dashboard/settings", "Settings", Settings]] },
+  { label: "Account", items: [["/dashboard/billing", "Pricing & Commission", CreditCard], ["/dashboard/settings", "Settings", Settings]] },
 ];
 
 export function Nav({ groups, root, collapsed, badges = {}, onGo, showDownloadApp = false }: { groups: NavGroup[]; root: string; collapsed?: boolean; badges?: Record<string, number>; onGo?: () => void; showDownloadApp?: boolean }) {
@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const plan = PLANS.find((p) => p.id === account.plan)!;
   const current = groups.flatMap((g) => g.items).filter(([h]) => (h === "/dashboard" ? path === h : path.startsWith(h)))[0] ?? groups[0].items[0];
   const sub = path.slice(current[0].length).split("/").filter(Boolean)[0];
-  const notices: [string, string, string][] = [["Complete your business profile", "Getting started", "/dashboard/settings"], [`Your ${plan.name} plan is active`, "Billing", "/dashboard/billing"]];
+  const notices: [string, string, string][] = [["Complete your business profile", "Getting started", "/dashboard/settings"], [`Your OjaDesk Standard plan is free`, "Billing", "/dashboard/billing"]];
 
   if (path.endsWith("/editor")) return <>{children}</>;
   return (

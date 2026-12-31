@@ -28,6 +28,12 @@ export default function Editor() {
   const items = (kind: "product" | "service") => (
     <div className="grid gap-2">
       {products.filter((p) => p.kind === kind).map((p) => <div key={p.id} className="flex justify-between gap-2 rounded-lg bg-subtle px-3 py-2 text-sm"><span className="truncate">{p.name}</span><span className="text-muted">{naira(p.price)}</span></div>)}
+      {kind === "product" && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-950">
+        <p className="font-semibold">Remember: OjaDesk charges 12% commission per successful sale.</p>
+        <p className="mt-1">You receive 88% of the listed price before any applicable Paystack processing fees. Set your price to cover your costs and desired profit after this deduction.</p>
+        <p className="mt-2 font-semibold">Pricing example</p>
+        <p>If you want to receive ₦10,000 after OjaDesk commission, list the product at about ₦11,364 (before processing fees).</p>
+      </div>}
       <form className="grid grid-cols-[1fr_6rem_auto] gap-2" onSubmit={async (e) => { e.preventDefault(); if (!newItem.name.trim() || !(+newItem.price > 0)) return toast("Add a name and a price first"); try { await saveProduct({ id: uid(), name: newItem.name.trim(), price: +newItem.price, kind, category: kind === "service" ? "Services" : "General", description: "", stock: "in", art: kind === "service" ? "tool" : "basket" }, true); setNewItem({ name: "", price: "" }); toast(`${kind === "service" ? "Service" : "Product"} added`); } catch (err) { toast(err instanceof Error ? err.message : "Could not save this item"); } }}>
         <input className="input" aria-label="Name" placeholder="Name" value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} />
         <input className="input" aria-label="Price in naira" placeholder="₦" inputMode="numeric" value={newItem.price} onChange={(e) => setNewItem({ ...newItem, price: e.target.value.replace(/\D/g, "") })} />
