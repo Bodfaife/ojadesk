@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, CreditCard, Globe, Home, LogOut, Megaphone, Menu, Moon, Package, Palette, PanelLeft, Settings, ShoppingCart, ShieldCheck, Sun, Users, X, type LucideIcon } from "lucide-react";
+import { Bell, ChevronDown, CreditCard, Globe, Home, LogOut, Megaphone, Menu, Moon, Package, Palette, PanelLeft, Settings, ShoppingCart, Landmark, ShieldCheck, Sun, Users, X, type LucideIcon } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { cx, naira, PLANS } from "@/lib/utils";
 import { Avatar, Dropdown } from "@/components/ui";
