@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { MapPin, MessageCircle, Phone, Clock3, Truck, Sparkles, Plus } from "lucide-react";
+import { MapPin, MessageCircle, Phone, Clock3, Truck, Sparkles, Plus, ShoppingBag } from "lucide-react";
 import type { Product, Site } from "@/types";
 import { cx, naira } from "@/lib/utils";
 import { ProductArt } from "@/components/ui/art";
@@ -27,7 +27,8 @@ export function SitePreview({ site, products, selected, onSelect, slug }: { site
   const productTitle = food ? "From our kitchen" : fashion ? "The latest edit" : beauty ? "Treatments & services" : furniture ? "Made for your space" : logistics ? "What we deliver" : professional ? "How we can help" : "Shop the collection";
   const addToCart = (productId: string) => window.dispatchEvent(new CustomEvent("ojadesk:add-to-cart", { detail: { productId } }));
   const openCart = () => window.dispatchEvent(new CustomEvent("ojadesk:open-cart"));
-  const cartButton = <button type="button" onClick={openCart} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-white" style={{background:site.accent}}>Cart</button>;
+  const cartButton = <button type="button" onClick={openCart} className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" style={{background:site.accent}}><ShoppingBag size={17}/>View cart</button>;
+  const compactCartButton = <button type="button" onClick={openCart} className="inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold shadow-sm transition hover:-translate-y-0.5" style={{background:paper,color:site.accent,borderColor:`${site.accent}55`}}><ShoppingBag size={15}/>Cart</button>;
   const box = (id: SectionId, className: string) => ({
     className: cx(className, onSelect && "cursor-pointer -outline-offset-2 hover:outline-2 hover:outline-dashed hover:outline-blue-400", selected === id && "outline-2 outline-solid !outline-blue-600"),
     onClick: onSelect ? () => onSelect(id) : undefined,
@@ -106,7 +107,8 @@ export function SitePreview({ site, products, selected, onSelect, slug }: { site
 
       {site.sections.products && (
         <div {...box("products", cx("px-5 py-7", food && "bg-[#fff4e8]", beauty && "bg-[#fbedf2]", furniture && "bg-[#eee6da]"))}>
-          <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] opacity-50">{food ? "The menu" : beauty ? "Feel your best" : fashion ? "Curated for you" : furniture ? "The collection" : "Explore"}</p><p className="mt-1 text-lg font-bold" style={head}>{productTitle}</p></div><div className="flex items-center gap-2">{slug && <>{cartButton}<Link href={`/site/${slug}/products`} className="text-[10px] font-semibold underline underline-offset-4">View all</Link></>}</div></div>
+          <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] opacity-50">{food ? "The menu" : beauty ? "Feel your best" : fashion ? "Curated for you" : furniture ? "The collection" : "Explore"}</p><p className="mt-1 text-lg font-bold" style={head}>{productTitle}</p></div><div className="flex items-center gap-2">{slug && <Link href={`/site/${slug}/products`} className="text-[10px] font-semibold underline underline-offset-4">View all</Link>}</div></div>
+          {slug && <div className="mb-3 flex justify-end">{compactCartButton}</div>}
           {goods.length ? <div className={cx("grid grid-cols-2 gap-3", site.columns === 3 && "@lg:grid-cols-3")}>{goods.map((p) => <article key={p.id} className={cx("min-w-0", (fashion || furniture) && "bg-white/60 p-2", food && "rounded-xl bg-white p-2")}><Link href={slug ? `/site/${slug}/product/${p.id}` : "#"} className="block"><ProductArt art={p.art} image={p.image} className={cx("aspect-square w-full", food || beauty ? "rounded-xl" : "rounded-sm")}/><p className="mt-2 truncate text-xs font-semibold">{p.name}</p><p className="text-xs"><b style={{ color: site.accent }}>{naira(p.discount || p.price)}</b>{!!p.discount && <s className="ml-1.5 opacity-50">{naira(p.price)}</s>}</p></Link><button type="button" onClick={() => addToCart(p.id)} className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2.5 text-xs font-semibold text-white" style={{background:site.accent}}><Plus size={14}/>Add to cart</button></article>)}</div> : <p className="text-xs opacity-60">Products you add will appear here.</p>}
         </div>
       )}
@@ -116,7 +118,8 @@ export function SitePreview({ site, products, selected, onSelect, slug }: { site
           {services.length ? services.map((s) => <div key={s.id} className="flex justify-between gap-3 border-t border-black/10 py-2.5 text-xs"><span>{s.name}</span><b>{naira(s.price)}</b></div>) : <div className="grid gap-2 @lg:grid-cols-3">{(beauty ? ["Consultation", "Signature service", "Aftercare"] : logistics ? ["Same-day delivery", "Interstate delivery", "Business dispatch"] : ["Consultation", "Project support", "Ongoing assistance"]).map((s) => <div key={s} className="rounded-lg border border-black/10 p-3 text-xs font-semibold">{s}</div>)}</div>}
         </div>
       )}
-      {site.sections.about && <>{slug && <div className="flex justify-end px-5 pt-3">{cartButton}</div>}<div {...box("about", "px-5 py-7")}><p className="mb-2 text-lg font-bold" style={head}>{fashion ? "Our point of view" : food ? "A little about us" : "About us"}</p><p className="max-w-lg text-sm leading-6 opacity-75">{site.about}</p></div></> }
+      {slug && <div className="px-5 pb-2 pt-4">{cartButton}</div>}
+      {site.sections.about && <><div {...box("about", "px-5 py-7")}><p className="mb-2 text-lg font-bold" style={head}>{fashion ? "Our point of view" : food ? "A little about us" : "About us"}</p><p className="max-w-lg text-sm leading-6 opacity-75">{site.about}</p></div></> }
       <div {...box("contact", cx("grid gap-2 px-5 py-7 text-xs", food && "bg-[#25150f] text-white", professional && "bg-[#f0f3fb]"))}>
         <p className="mb-1 text-lg font-bold" style={head}>{food ? "Come hungry" : beauty ? "Book an appointment" : logistics ? "Send or track a delivery" : "Visit or get in touch"}</p>
         {site.sections.location && <p className="flex items-center gap-2"><MapPin size={14}/>{site.address}</p>}
