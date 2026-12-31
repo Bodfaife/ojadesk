@@ -36,7 +36,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
           <div className="overflow-hidden rounded-2xl bg-gray-100">
             {product.image ? <img src={product.image} alt={product.name} className="aspect-square w-full object-cover"/> : <div className="grid aspect-square place-items-center text-sm text-gray-400">Product image coming soon</div>}
           </div>
-          <div className="mt-3"><ProductAddToCart productId={product.id} disabled={product.stock === "out"} /></div>
+          <div className="mt-3"><ProductAddToCart productId={product.id} slug={slug} disabled={product.stock === "out"} /></div>
         </div>
         <div className="py-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{product.category ?? "Product"}</p>
