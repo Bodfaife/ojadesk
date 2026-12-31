@@ -53,7 +53,7 @@ export default async function PublicBusinessSite({ params }: { params: Promise<{
   return (
     <main className="min-h-dvh bg-white">
       <div className="mx-auto min-h-dvh w-full max-w-6xl shadow-sm">
-        <SitePreview site={site} products={products} />
+        <SitePreview site={site} products={products} slug={slug} />
         <PublicCheckout slug={slug} products={products} />
       </div>
     </main>
