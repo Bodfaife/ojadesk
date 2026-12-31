@@ -24,7 +24,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const rows = await publicQuery(`products?id=eq.${encodeURIComponent(productId)}&select=*,businesses!inner(id,business_name,slug,site_settings)&businesses.slug=eq.${encodeURIComponent(slug)}&limit=1`);
   const product = rows?.[0];
   const business = product?.businesses;
-  if (!product || product.kind !== "product") notFound();
+  if (!product || product.kind !== "product" || business?.site_settings?.status !== "published") notFound();
   const reviews = Array.isArray(product.reviews) ? product.reviews : [];
   const price = Number(product.discount ?? product.price);
 
@@ -32,10 +32,12 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
     <div className="mx-auto max-w-4xl px-5 py-6">
       <Link href={`/site/${slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600"><ArrowLeft size={16}/>Back to {business.business_name}</Link>
       <div className="mt-6 grid gap-7 sm:grid-cols-2 sm:items-start">
-        <div className="overflow-hidden rounded-2xl bg-gray-100">
-          {product.image ? <img src={product.image} alt={product.name} className="aspect-square w-full object-cover"/> : <div className="grid aspect-square place-items-center text-sm text-gray-400">Product image coming soon</div>}
+        <div>
+          <div className="overflow-hidden rounded-2xl bg-gray-100">
+            {product.image ? <img src={product.image} alt={product.name} className="aspect-square w-full object-cover"/> : <div className="grid aspect-square place-items-center text-sm text-gray-400">Product image coming soon</div>}
+          </div>
+          <div className="mt-3"><ProductAddToCart productId={product.id} disabled={product.stock === "out"} /></div>
         </div>
-        <div className="mt-3"><ProductAddToCart productId={product.id} disabled={product.stock === "out"} /></div>
         <div className="py-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{product.category ?? "Product"}</p>
           <h1 className="mt-2 text-3xl font-bold">{product.name}</h1>
