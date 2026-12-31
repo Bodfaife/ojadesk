@@ -13,9 +13,9 @@ import { adminRequest } from "@/lib/admin";
 
 export type NavGroup = { label: string; items: [string, string, LucideIcon][] };
 const groups: NavGroup[] = [
-  { label: "Workspace", items: [["/dashboard", "Overview", Home], ["/dashboard/website", "My Website", Globe], ["/dashboard/products", "Products & Services", Package], ["/dashboard/graphics", "Graphics Studio", Palette], ["/dashboard/customers", "Customers", Users], ["/dashboard/orders", "Orders & Sales", ShoppingCart]] },
+  { label: "Workspace", items: [["/dashboard", "Overview", Home], ["/dashboard/website", "My Website", Globe], ["/dashboard/products", "Products & Services", Package], ["/dashboard/graphics", "Graphics Studio", Palette], ["/dashboard/customers", "Customers", Users], ["/dashboard/orders", "Orders & Sales", ShoppingCart], ["/dashboard/payments", "Payment & Settlement", Landmark]] },
   { label: "Grow your business", items: [["/dashboard/marketing", "Marketing", Megaphone]] },
-  { label: "Account", items: [["/dashboard/billing", "Billing & Plan", CreditCard], ["/dashboard/settings", "Settings", Settings]] },
+  { label: "Account", items: [["/dashboard/billing", "Pricing & Commission", CreditCard], ["/dashboard/settings", "Settings", Settings]] },
 ];
 
 export function Nav({ groups, root, collapsed, badges = {}, onGo, showDownloadApp = false }: { groups: NavGroup[]; root: string; collapsed?: boolean; badges?: Record<string, number>; onGo?: () => void; showDownloadApp?: boolean }) {
