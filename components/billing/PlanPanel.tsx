@@ -42,7 +42,7 @@ export function PlanPanel() {
       <ul className="grid gap-2 text-sm">{features.map(feature => <li key={feature} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-primary" />{feature}</li>)}</ul>
     </Card>
 
-    {history.length > 0 && <Card title="Previous subscription payments" action={<Badge tone="secondary">History</Badge>}>
+    {history.length > 0 && <Card title="Previous subscription payments" action={<Badge tone="neutral">History</Badge>}>
       <p className="mb-3 text-xs text-muted">These records are retained for your reference. OjaDesk no longer charges a monthly subscription.</p>
       <div className="grid gap-3">{history.map(item => <div key={item.reference} className="flex items-center justify-between gap-3 border-b border-subtle pb-2 text-sm last:border-0"><div><p className="font-medium">{naira(item.amount_kobo / 100)}</p><p className="text-xs text-muted">{new Date(item.created_at).toLocaleDateString("en-NG")}</p></div><Badge tone={item.status === "success" ? "ok" : item.status === "pending" ? "warn" : "bad"}>{item.status}</Badge></div>)}</div>
     </Card>}
