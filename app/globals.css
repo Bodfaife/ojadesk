@@ -64,3 +64,129 @@
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+
+/* One-day New Year celebration overlay */
+.ojadesk-new-year-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 42%, rgb(36 72 220 / 25%), transparent 54%), rgb(8 15 39 / 43%);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: ojadesk-overlay-in .35s ease-out both;
+}
+.ojadesk-new-year-content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  width: min(92vw, 620px);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  text-shadow: 0 3px 20px rgb(0 0 0 / 30%);
+}
+.ojadesk-new-year-kicker {
+  margin-bottom: .35rem;
+  color: #ffe3a2;
+  font-size: clamp(.72rem, 2vw, .95rem);
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.ojadesk-new-year-title {
+  color: #fff;
+  font-size: clamp(2rem, 7vw, 4.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.065em;
+  text-shadow: 0 5px 26px rgb(0 0 0 / 30%), 0 0 30px rgb(242 169 59 / 38%);
+}
+.ojadesk-new-year-stage {
+  position: relative;
+  width: min(76vw, 360px);
+  height: clamp(190px, 34vw, 270px);
+  margin-top: .35rem;
+}
+.ojadesk-new-year-logo-bounce {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: ojadesk-logo-bounce 1.25s cubic-bezier(.42, 0, .58, 1) infinite;
+  filter: drop-shadow(0 15px 18px rgb(0 0 0 / 28%));
+}
+.ojadesk-new-year-logo-glow {
+  display: grid;
+  place-items: center;
+  width: 142px;
+  height: 142px;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 42px;
+  background: linear-gradient(145deg, rgb(255 255 255 / 96%), rgb(225 233 255 / 91%));
+  box-shadow: 0 0 48px rgb(106 143 255 / 55%), inset 0 2px 10px #fff;
+}
+.ojadesk-new-year-logo-glow svg { width: 104px; height: 104px; }
+.ojadesk-new-year-trampoline {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: min(72vw, 330px);
+  height: 52px;
+  transform: translateX(-50%);
+  border: 9px solid #f2a93b;
+  border-top-width: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 18%, #506de4 0%, #233c9c 70%);
+  box-shadow: 0 12px 0 #b8751b, 0 19px 24px rgb(0 0 0 / 27%), inset 0 4px 10px rgb(255 255 255 / 28%);
+}
+.ojadesk-new-year-trampoline span {
+  position: absolute;
+  inset: 7px 12px;
+  border-top: 2px dashed rgb(255 255 255 / 48%);
+  border-radius: 50%;
+}
+.ojadesk-new-year-footer {
+  margin-top: .2rem;
+  color: #fff;
+  font-size: clamp(.9rem, 2.5vw, 1.15rem);
+  font-weight: 700;
+}
+.ojadesk-new-year-particles { position: absolute; inset: 0; overflow: hidden; }
+.ojadesk-new-year-particle {
+  position: absolute;
+  top: -12vh;
+  display: block;
+  opacity: 0;
+  animation-name: ojadesk-money-rain;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 18%));
+}
+@keyframes ojadesk-logo-bounce {
+  0%, 100% { transform: translate(-50%, 76px) scale(1.04, .9) rotate(-3deg); }
+  42% { transform: translate(-50%, -34px) scale(.94, 1.06) rotate(2deg); }
+  57% { transform: translate(-50%, -38px) scale(1, 1) rotate(0); }
+  78% { transform: translate(-50%, 50px) scale(1.08, .88) rotate(-1deg); }
+}
+@keyframes ojadesk-money-rain {
+  0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(-25deg); }
+  8% { opacity: .95; }
+  92% { opacity: .9; }
+  100% { opacity: 0; transform: translate3d(30px, 115vh, 0) rotate(390deg); }
+}
+@keyframes ojadesk-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 480px) {
+  .ojadesk-new-year-logo-glow { width: 120px; height: 120px; border-radius: 36px; }
+  .ojadesk-new-year-logo-glow svg { width: 88px; height: 88px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ojadesk-new-year-overlay, .ojadesk-new-year-logo-bounce, .ojadesk-new-year-particle { animation: none; }
+  .ojadesk-new-year-particle { opacity: .7; top: 10%; }
+}
