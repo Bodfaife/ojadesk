@@ -6,7 +6,7 @@ import { Mark } from "@/components/layout/Logo";
 
 const particles = Array.from({ length: 34 }, (_, index) => ({
   id: index,
-  symbol: ["💸", "🎉", "🎊", "✨", "🪙"][index % 5],
+  symbol: ["💸", "🎉", "🌟", "🎊", "🌟"][index % 5],
   left: (index * 37 + 11) % 100,
   delay: (index % 11) * -0.63,
   duration: 5.8 + (index % 6) * 0.7,
