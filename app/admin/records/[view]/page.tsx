@@ -22,14 +22,16 @@ const titles: Record<string, [string,string]> = {
   "revenue-lifetime": ["Lifetime revenue", "All successful storefront orders recorded on OjaDesk."],
   "recent-businesses": ["Recently created businesses", "Filter business registrations by a custom date range."],
   payments: ["Recent payment activity", "Full storefront order payment history, including payment status and payout breakdown."],
+  "successful-payments": ["Verified successful payments", "Every successfully paid storefront order, with customer, business, order and commission details."],
 };
 const fields: Record<string,string[]> = {
-  users:["full_name","email","phone","created_at","email_confirmed_at","last_sign_in_at","business_name","website"],
+  users:["full_name","email","phone","created_at","email_confirmed_at","last_sign_in_at","user_metadata","business_name","website"],
   businesses:["business_name","category","description","owner_name","owner_email","owner_phone","phone","whatsapp","email","address","city","state","website_link","instagram","facebook","template","accent","onboarding_completed","created_at","updated_at"],
   products:["name","description","category","kind","price","discount","stock","art","image","created_at","updated_at"],
   customers:["name","email","phone","source","last_interaction_at","follow_up","notes","enquiries","created_at","updated_at"],
   payments:["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","currency","paystack_transaction_id","paid_at","created_at","delivery_address","delivery_notes"],
   "revenue-month":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at"],
+  "successful-payments":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at"],
   "revenue-lifetime":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at"],
   "recent-businesses":["business_name","category","description","owner_name","owner_email","owner_phone","phone","whatsapp","email","address","city","state","website_link","instagram","facebook","onboarding_completed","created_at","updated_at"],
 };
