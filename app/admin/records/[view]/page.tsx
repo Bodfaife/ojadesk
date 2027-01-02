@@ -14,6 +14,7 @@ const dateOnly = (v?: string | null) => v ? new Date(v).toLocaleDateString("en-N
 const label = (v: string) => v.replaceAll("-", " ").replaceAll("_", " ").replace(/\b\w/g, (x) => x.toUpperCase());
 const titles: Record<string, [string,string]> = {
   users: ["Registered users", "All registered OjaDesk accounts, including the businesses they own."],
+  registrations: ["New user registrations", "Every account registered during the selected month, with its business profile and storefront link."],
   businesses: ["Businesses", "Complete business profiles registered across OjaDesk."],
   products: ["Products listed", "Every product and service in the OjaDesk catalogue, grouped by business."],
   customers: ["Business customers", "Customer records collected by each business, grouped for easy searching."],
@@ -45,6 +46,7 @@ export default function AdminRecords() {
   const [from,setFrom]=useState("");
   const [to,setTo]=useState("");
   const [month,setMonth]=useState("");
+  useEffect(()=>{if(view==="registrations"){const value=new URLSearchParams(window.location.search).get("month");if(value)setMonth(value)}},[view]);
   const [busy,setBusy]=useState(true);
   const [error,setError]=useState("");
   const load=useCallback(async()=>{
@@ -64,7 +66,7 @@ export default function AdminRecords() {
     return [...map.values()].sort((a,b)=>String(a.business.business_name).localeCompare(String(b.business.business_name)));
   },[filtered,view]);
   const title=titles[view]||["Admin records","Supabase records"];
-  const paginated=["users","businesses","recent-businesses"].includes(view);
+  const paginated=["users","registrations","businesses","recent-businesses"].includes(view);
   const totalPages=Math.max(1,Math.ceil(result.total/(result.page_size||15)));
   const summary=result.summary;
   if(!title)return null;
@@ -74,7 +76,7 @@ export default function AdminRecords() {
     {error&&<div role="alert" className="card mb-4 border border-bad/30 p-4 text-sm">{error}</div>}
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <span className="relative min-w-[220px] flex-1 sm:max-w-sm"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"/><input className="input !pl-9" value={q} onChange={e=>setQ(e.target.value)} placeholder="Search records, names, emails…"/></span>
-      {view==="registrations"&&<input type="month" className="input !w-auto" value={month} onChange={e=>{setMonth(e.target.value);setPage(1)}}/>}
+      {view==="registrations"&&<label className="text-xs text-muted">Registration month <input type="month" className="input !w-auto" value={month} onChange={e=>{setMonth(e.target.value);setPage(1)}}/></label>}
       {view==="recent-businesses"&&<><label className="text-xs text-muted">From <input aria-label="From date" type="date" className="input !w-auto" value={from} onChange={e=>{setFrom(e.target.value);setPage(1)}}/></label><label className="text-xs text-muted">To <input aria-label="To date" type="date" className="input !w-auto" value={to} onChange={e=>{setTo(e.target.value);setPage(1)}}/></label></>}
       <Badge>{result.total.toLocaleString()} records</Badge>
     </div>
