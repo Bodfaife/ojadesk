@@ -17,6 +17,7 @@ const groups: NavGroup[] = [{
     ["/admin/records/products", "Products listed", Package],
     ["/admin/records/customers", "Business customers", ShoppingBag],
     ["/admin/records/revenue-month", "Revenue this month", Activity],
+    ["/admin/records/successful-payments", "Verified successful payments", Receipt],
     ["/admin/records/revenue-lifetime", "Lifetime revenue", CreditCard],
     ["/admin/records/recent-businesses", "Recently created", Building2],
     ["/admin/records/payments", "Payment activity", Receipt],
