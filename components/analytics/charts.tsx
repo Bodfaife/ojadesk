@@ -32,14 +32,20 @@ export function AreaChart({ values, labels, unit, height = 220 }: { values: numb
     </figure>
   );
 }
-export function BarList({ rows, format = String }: { rows: [string, number][]; format?: (n: number) => string }) {
+export function BarList({ rows, format = String, onSelect }: { rows: [string, number][]; format?: (n: number) => string; onSelect?: (label: string, value: number) => void }) {
   const max = Math.max(...rows.map((r) => r[1]), 1);
   return (
     <ul className="grid gap-3">
       {rows.map(([l, v]) => (
         <li key={l} title={`${l}: ${format(v)}`} className="group">
-          <div className="mb-1 flex justify-between gap-3 text-sm"><span className="truncate">{l}</span><span className="tabular-nums text-muted">{format(v)}</span></div>
-          <div className="h-2 rounded-r bg-subtle"><div className="h-2 rounded-r bg-primary group-hover:opacity-80" style={{ width: `${(v / max) * 100}%` }} /></div>
+          {onSelect ? <button type="button" onClick={() => onSelect(l, v)} className="block w-full rounded-lg text-left transition hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <div className="mb-1 flex justify-between gap-3 px-1 text-sm"><span className="truncate">{l}</span><span className="tabular-nums text-muted">{format(v)}</span></div>
+            <div className="h-2 rounded-r bg-subtle"><div className="h-2 rounded-r bg-primary transition-opacity group-hover:opacity-80" style={{ width: `${(v / max) * 100}%` }} /></div>
+            <span className="sr-only">View details for {l}</span>
+          </button> : <>
+            <div className="mb-1 flex justify-between gap-3 text-sm"><span className="truncate">{l}</span><span className="tabular-nums text-muted">{format(v)}</span></div>
+            <div className="h-2 rounded-r bg-subtle"><div className="h-2 rounded-r bg-primary group-hover:opacity-80" style={{ width: `${(v / max) * 100}%` }} /></div>
+          </>}
         </li>
       ))}
     </ul>
