@@ -43,7 +43,7 @@ function StructuredValue({ value }: { value: any }) {
     return <div className="grid gap-2">{value.map((item, index) => <div key={item?.id ?? index} className="rounded-lg bg-subtle p-3 text-sm">{typeof item === "object" && item !== null ? <StructuredValue value={item}/> : <span className="break-words">{String(item)}</span>}</div>)}</div>;
   }
   if (typeof value === "object") {
-    const entries = Object.entries(value);
+    const entries = Object.entries(value).filter(([key]) => key !== "sub");
     if (!entries.length) return <span className="text-muted">No details provided</span>;
     return <dl className="grid gap-2 rounded-lg bg-subtle p-3 sm:grid-cols-2">{entries.map(([key, item]) => <div key={key} className="min-w-0"><dt className="text-xs text-muted">{label(key)}</dt><dd className="mt-0.5 break-words text-sm font-medium">{key.endsWith("_kobo") && typeof item === "number" ? money(item) : key.includes("_at") || key === "follow_up" ? date(String(item)) : <StructuredValue value={item}/>}</dd></div>)}</dl>;
   }
