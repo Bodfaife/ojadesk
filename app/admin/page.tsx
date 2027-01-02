@@ -23,7 +23,7 @@ function Metric({label,value,detail,icon:Icon,onClick}:{label:string;value:strin
 export default function Admin(){
  const router=useRouter();
  const [stats,setStats]=useState<Stats|null>(null);const [error,setError]=useState("");const [busy,setBusy]=useState(true);
- const load=useCallback(async()=>{setBusy(true);setError("");try{const r=await adminRequest("dashboard");setStats(r.stats as Stats)}catch(e){setError(e instanceof Error?e.message:"Could not load platform statistics.")}finally{setBusy(false)}},[]);
+ const load=useCallback(async()=>{setBusy(true);setError("");try{const r=await adminRequest("dashboard-v2");setStats(r.stats as Stats)}catch(e){setError(e instanceof Error?e.message:"Could not load platform statistics.")}finally{setBusy(false)}},[]);
  useEffect(()=>{void load()},[load]);
  const go=(v:string)=>router.push("/admin/records/"+v);
  const monthKey=(v:string)=>{const d=new Date(v+" 1");return Number.isNaN(d.getTime())?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
