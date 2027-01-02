@@ -31,8 +31,8 @@ const fields: Record<string,string[]> = {
   customers:["name","email","phone","source","last_interaction_at","follow_up","notes","enquiries","created_at","updated_at"],
   payments:["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","currency","paystack_transaction_id","items","paid_at","created_at","delivery_address","delivery_notes"],
   "revenue-month":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at","items"],
-  "successful-payments":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at"],
-  "revenue-lifetime":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at"],
+  "successful-payments":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at","items"],
+  "revenue-lifetime":["reference","customer_name","customer_email","customer_phone","subtotal_kobo","commission_kobo","business_amount_kobo","payment_status","order_status","paid_at","created_at","items"],
   "recent-businesses":["business_name","slug","category","description","logo_url","owner_name","owner_email","owner_phone","phone","whatsapp","email","address","city","state","website_link","instagram","facebook","onboarding_completed","created_at","updated_at"],
 };
 function Detail({ row, keys }: { row: Row; keys: string[] }) {
